@@ -575,14 +575,12 @@ html{scroll-padding-top:84px}
 @media(max-width:380px){.topbar .discord{display:none}.topbar{grid-template-columns:1fr auto!important}}
 @media(prefers-reduced-motion:reduce){.topbar.nav-open nav{animation:none}.nav-toggle span{transition:none}}
 
-/* ===== Alert banners ===== */
-.alert-stack{position:relative;z-index:40}
-.alert-bar{position:relative;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 52px 10px 5vw;font-size:13px;font-weight:600;text-align:center;animation:navDrop .5s cubic-bezier(.22,1,.36,1)}
-.alert-bar a{text-decoration:underline;text-underline-offset:2px;font-weight:600}
-.alert-bar.lv-info{background:#0b70a6;color:#effcff}
-.alert-bar.lv-success{background:#127a4a;color:#eafff3}
-.alert-bar.lv-warn{background:#f1c76c;color:#2b1d00}
-.alert-bar.lv-critical{background:#b3261e;color:#fff0ee}
-.alert-x{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:inherit;cursor:pointer;font-size:12px}
-.alert-x:hover{background:rgba(0,0,0,.32)}
-@media(prefers-reduced-motion:reduce){.alert-bar{animation:none}}
+/* ===== Seasonal particles ===== */
+#themeFx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#themeFx i{position:absolute;top:-24px;width:calc(7px*var(--s));height:calc(7px*var(--s));border-radius:50%;opacity:0;animation:fxFall var(--d) linear var(--dl) infinite}
+.fx-snow i{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.7)}
+.fx-petals i{background:#ffc4dd;border-radius:80% 0 80% 0;width:calc(11px*var(--s));height:calc(9px*var(--s));animation-name:fxPetal}
+.fx-embers i{top:auto;bottom:-20px;background:#ffa24d;box-shadow:0 0 10px 2px rgba(255,140,60,.6);animation-name:fxRise}
+@keyframes fxFall{0%{transform:translate(0,0);opacity:0}10%{opacity:.85}90%{opacity:.7}100%{transform:translate(var(--x),108vh);opacity:0}}
+@keyframes fxPetal{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.85}100%{transform:translate(var(--x),108vh) rotate(540deg);opacity:0}}
+@keyframes fxRise{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(var(--x),-108vh);opacity:0}}

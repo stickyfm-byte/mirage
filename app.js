@@ -18,7 +18,38 @@ function el(tag,props,kids){
   (kids||[]).forEach(c=>n.appendChild(c));
   return n;
 }
+// ---------------------------------------------------------------------------
+// Seasonal theme (set in /admin/ > Theme): gradient, accent colours, falling particles
+// ---------------------------------------------------------------------------
+function themeCSS(t){
+  const ok=v=>/^#[0-9a-f]{3,8}$/i.test(v||"");
+  if(!t||!ok(t.from)||!ok(t.accent))return "";
+  const rgb=h=>{h=h.slice(1);if(h.length===3)h=h.replace(/./g,"$&$&");const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255].join(",");};
+  const mid=ok(t.mid)?t.mid:t.from,to=ok(t.to)?t.to:t.from,b2=ok(t.accent2)?t.accent2:t.accent,A=rgb(t.accent),B=rgb(b2);
+  return `:root{--cyan:${t.accent};--sand:${b2}}body{background:${t.from}}
+.gradient-bg{background:linear-gradient(${(+t.angle||180)%360}deg,${t.from},${mid},${to})!important}
+.gradient-bg:before{background:radial-gradient(40% 35% at 22% 30%,rgba(${A},.18),transparent 72%),radial-gradient(38% 34% at 78% 24%,rgba(${B},.14),transparent 72%),radial-gradient(60% 28% at 50% 104%,rgba(${B},.2),transparent 75%)!important}
+.button.primary,.topbar .discord{background:rgba(${A},.14)!important;border-color:rgba(${A},.6)!important}
+.button.primary:hover,.topbar .discord:hover,.role-tab.selected{background:${t.accent}!important}
+.topbar nav a.active,.topbar nav a[aria-current="page"]{background:rgba(${A},.13)!important}`;
+}
+function applyTheme(t,cache){
+  let st=document.getElementById("themeStyle");
+  if(!st){st=document.createElement("style");st.id="themeStyle";document.head.appendChild(st);}
+  const css=themeCSS(t);st.textContent=css;
+  if(cache){try{css?localStorage.setItem("mirage-theme",JSON.stringify(t)):localStorage.removeItem("mirage-theme");}catch(_){}}
+  document.getElementById("themeFx")?.remove();
+  const kind=t&&t.fx;
+  if(!css||!["snow","petals","embers"].includes(kind)||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const f=document.createElement("div");f.id="themeFx";f.className="fx-"+kind;f.setAttribute("aria-hidden","true");
+  for(let i=0;i<32;i++){const d=document.createElement("i");d.style.cssText=`left:${Math.random()*100}%;--d:${9+Math.random()*10}s;--dl:${-Math.random()*19}s;--s:${(.5+Math.random()*1).toFixed(2)};--x:${Math.round(Math.random()*80-40)}px`;f.appendChild(d);}
+  document.body.appendChild(f);
+}
+// instant apply from the last published theme, so there's no flash before content.json loads
+try{if(!/[?&]preview=1/.test(location.search)){const t=JSON.parse(localStorage.getItem("mirage-theme"));if(t)applyTheme(t,false);}}catch(_){}
+
 function applyContent(c){
+  try{applyTheme(c.theme,!IS_PREVIEW);}catch(_){}
   if(!c) return;
   document.querySelectorAll("[data-c]").forEach(n=>{
     const v=getPath(c,n.dataset.c);
@@ -33,27 +64,15 @@ function applyContent(c){
   if(c.site?.discordUrl) document.querySelectorAll('a[href^="https://discord.gg/"]').forEach(a=>a.setAttribute("href",safeUrl(c.site.discordUrl)));
   if(Number.isFinite(c.videoRail?.speed)) RAIL_SPEED=c.videoRail.speed;
 
-  // Alert banners (every page). Uses c.banners[]; falls back to the old single announcement.
-  (function(){
-    let list=Array.isArray(c.banners)?c.banners.slice():[];
-    const an=c.site?.announcement;
-    if(!list.length&&an?.enabled&&an.text) list=[{id:"legacy",enabled:true,level:"info",text:an.text,link:an.link,linkLabel:an.linkLabel}];
-    const now=Date.now();
-    const live=b=>{if(!b||!b.enabled||!b.text)return false;const s=b.start&&Date.parse(b.start),e=b.end&&Date.parse(b.end);return !(s&&now<s)&&!(e&&now>e);};
-    let wrap=document.getElementById("alertStack");
-    if(!wrap){wrap=el("div",{id:"alertStack",class:"alert-stack"});document.body.prepend(wrap);}
-    wrap.textContent="";
-    list.filter(live).forEach(b=>{
-      const key="mirage-dismiss-"+(b.id||"x")+"-"+b.text.length;
-      let gone=false;try{gone=b.dismissible&&localStorage.getItem(key);}catch(_){}
-      if(gone)return;
-      const lv=["info","success","warn","critical"].includes(b.level)?b.level:"info";
-      const bar=el("div",{class:"alert-bar lv-"+lv,role:lv==="critical"?"alert":"status"},[el("span",{text:b.text})]);
-      if(b.link)bar.appendChild(el("a",{href:safeUrl(b.link),target:"_blank",rel:"noopener",text:b.linkLabel||"Learn more ↗"}));
-      if(b.dismissible){const x=el("button",{class:"alert-x",type:"button","aria-label":"Dismiss",text:"✕"});x.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch(_){}bar.remove();});bar.appendChild(x);}
-      wrap.appendChild(bar);
-    });
-  })();
+  // Announcement banner (homepage only)
+  const bar=document.getElementById("announceBar");
+  const an=c.site?.announcement;
+  if(bar && an?.enabled && an.text){
+    bar.textContent="";
+    bar.appendChild(el("span",{text:an.text}));
+    if(an.link) bar.appendChild(el("a",{href:safeUrl(an.link),target:"_blank",rel:"noopener",text:an.linkLabel||"Learn more ↗"}));
+    bar.hidden=false;
+  }
 
   // Disclaimer paragraphs
   const dis=document.getElementById("disclaimerBody");
