@@ -584,3 +584,12 @@ html{scroll-padding-top:84px}
 @keyframes fxFall{0%{transform:translate(0,0);opacity:0}10%{opacity:.85}90%{opacity:.7}100%{transform:translate(var(--x),108vh);opacity:0}}
 @keyframes fxPetal{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.85}100%{transform:translate(var(--x),108vh) rotate(540deg);opacity:0}}
 @keyframes fxRise{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(var(--x),-108vh);opacity:0}}
+
+/* ===== Alert banners ===== */
+.alert-stack{position:relative;z-index:40}
+.alert-bar{position:relative;display:flex;gap:8px 10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 52px 10px 5vw;font-size:13px;font-weight:500;text-align:center;animation:navDrop .5s cubic-bezier(.22,1,.36,1)}
+.alert-label{font-weight:700}
+.alert-bar a{text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.alert-x{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.2);color:inherit;cursor:pointer;font-size:12px}
+.alert-x:hover{background:rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){.alert-bar{animation:none}}

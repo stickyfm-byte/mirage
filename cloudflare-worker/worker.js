@@ -28,6 +28,22 @@ const FIELD_LIMITS = {
   "Why Moderator": 1500,
 };
 
+// The form now sends its own question wording. When the live definition can't be loaded and the
+// built-in rules are used, these map each current label back to the built-in field name.
+const LEGACY_ALIASES = {
+  "Writing Experience": "Previous writing experience",
+  Portfolio: "Portfolio / writing samples",
+  "Why Script Writer": "Why do you want to join Mirage as a Script Writer?",
+  "Story Approach": "How would you build a storyline for a Minecraft event?",
+  "Writing Sample": "Writing sample",
+  Teamwork: "Working with a team",
+  "Past Staff Experience": "Past staff experience",
+  "Moderation Experience": "Moderation experience and tools",
+  "Scenario Response": "Scenario: a player reports harassment, but you did not witness it. What would you do?",
+  "Conflict Handling": "Handling conflict and staying fair",
+  "Why Moderator": "Why do you want to be a Mirage Moderator?",
+};
+
 const INLINE_FIELDS = new Set(["Minecraft Username", "Discord", "Age", "Role"]);
 
 function json(data, status, origin = "") {
@@ -56,13 +72,16 @@ const CHUNK_CHARS = 5000;        // Discord allows ~6000 characters per message
 // The application form is defined in the website's content.json (edited in Mirage Access).
 // Reading it here lets new roles and questions work without redeploying this worker.
 async function loadDefinition(env) {
-  const url = env.CONTENT_URL || "https://miragesmp.org/content.json";
-  try {
-    const res = await fetch(url, { cf: { cacheTtl: 60, cacheEverything: true } });
-    if (!res.ok) return null;
-    const forms = (await res.json())?.forms;
-    if (forms && Array.isArray(forms.roles) && forms.roles.some(r => Array.isArray(r.questions) && r.questions.length)) return forms;
-  } catch { /* fall back to the built-in rules */ }
+  const urls = [env.CONTENT_URL || "https://miragesmp.org/content.json", "https://www.miragesmp.org/content.json"];
+  for (const url of [...new Set(urls)]) {
+    try {
+      const res = await fetch(url, { cf: { cacheTtl: 60, cacheEverything: true } });
+      if (!res.ok) continue;
+      const forms = (await res.json())?.forms;
+      if (forms && Array.isArray(forms.roles) && forms.roles.some(r => Array.isArray(r.questions) && r.questions.length)) return forms;
+    } catch { /* try the next address */ }
+  }
+  console.warn("Could not load the live form definition; using the built-in rules.");
   return null;
 }
 
@@ -131,7 +150,7 @@ function validateLegacy(input) {
   if (!role) return bad("Please choose a valid application role.");
   const fields = { Role: role };
   for (const [name, max] of Object.entries(FIELD_LIMITS)) {
-    const value = clean(input[name], max);
+    const value = clean(input[name] ?? input[LEGACY_ALIASES[name]], max);
     if (value) fields[name] = value;
   }
   if (!fields["Minecraft Username"] || !fields.Email || !fields.Discord || !fields.Age) return bad("Please complete all required fields.");

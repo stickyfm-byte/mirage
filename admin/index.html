@@ -232,7 +232,14 @@ input[type=color]{padding:3px;height:42px;cursor:pointer}
 .thprev h3{margin:0;font-size:26px;font-weight:500;color:#eafaff}.thprev span{width:max-content;padding:9px 18px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid}
 .thcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:16px}
 .thcols input[type=color]{width:100%;height:42px;padding:2px;border:1px solid var(--line);border-radius:9px;background:none;cursor:pointer}
-</style>
+
+/* ===== Banners + schedule ===== */
+input[type=datetime-local]{width:100%;background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 12px;color-scheme:dark}
+.bnp{margin-bottom:16px;padding:10px 14px;border-radius:9px;text-align:center;font-size:13px}.bnp b{font-weight:700;margin-right:6px}
+.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line2)}.swatches button:hover{border-color:#fff}
+.swatches input[type=color]{width:36px;height:30px;padding:0;border:1px solid var(--line);border-radius:7px;background:none;cursor:pointer}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+
 </head>
 <body>
 
@@ -309,6 +316,9 @@ function normalise(c){
   c.site=Object.assign({serverIp:"mc.miragesmp.org",discordUrl:"https://discord.gg/mirageevents"},c.site);
   c.site.announcement=Object.assign({enabled:false,text:"",link:"",linkLabel:""},c.site.announcement);
   c.theme=Object.assign({preset:"default"},PRESETS.default,c.theme);delete c.theme.name;
+  c.themeSchedule=Array.isArray(c.themeSchedule)?c.themeSchedule:[];
+  c.banners=(Array.isArray(c.banners)?c.banners:[]).map(b=>Object.assign({id:uid(),enabled:true,label:"",text:"",color:"#0b70a6",link:"",linkLabel:"",dismissible:true,start:"",end:""},b));
+  if(!c.banners.length&&c.site.announcement.enabled&&c.site.announcement.text){c.banners.push({id:uid(),enabled:true,label:"",text:c.site.announcement.text,color:"#0b70a6",link:c.site.announcement.link||"",linkLabel:c.site.announcement.linkLabel||"",dismissible:false,start:"",end:""});c.site.announcement.enabled=false}
   c.hero=Object.assign({tag:"",titleLine1:"",titleLine2:"",text:"",buttonLabel:""},c.hero);
   c.sections=Object.assign({videosEyebrow:"",videosTitle:"",creatorsEyebrow:"",creatorsTitle:""},c.sections);
   c.videos=(c.videos||[]).map(v=>typeof v==="string"?{id:v,title:""}:{id:v.id,title:v.title||""});
@@ -452,6 +462,7 @@ legal:'<path d="M12 3v18M5 7h14M5 7l-3 8a3.5 3.5 0 0 0 6 0zM19 7l-3 8a3.5 3.5 0 
 status:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
 site:'<path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/>',
 footer:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+alerts:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/>',
 theme:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/>',
 media:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
 history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>'
@@ -464,7 +475,7 @@ const PRESETS={
 };
 const NAV=[
  ["Overview",[["dash","Dashboard"]]],
- ["Website",[["home","Homepage"],["videos","Videos"],["creators","Creators"],["updates","Changelog"],["site","Banner & server"],["theme","Theme"]]],
+ ["Website",[["home","Homepage"],["videos","Videos"],["creators","Creators"],["updates","Changelog"],["site","Banner & server"],["alerts","Banners"],["theme","Theme"]]],
  ["Pages",[["forms","Applications"],["support","Support"],["legal","Legal & EULA"],["status","Status board"],["footer","Footer & links"]]],
  ["Tools",[["media","Media"],["history","History & backup"]]]
 ];
@@ -589,8 +600,7 @@ dash:()=>{
   <div class="dash">
    <div>
     <div class="card"><h2>Quick controls</h2><p class="hint">The things you'll change most often.</p>
-      <div class="line"><span>Announcement banner</span>${SW("","site.announcement.enabled")}</div>
-      <label class="f" style="margin:12px 0 0"><span>Banner message</span><input type="text" data-bind="site.announcement.text" value="${esc(S.site.announcement.text)}" placeholder="Event tonight at 8pm"></label>
+      <div class="line"><span>Banners live now</span><button class="btn sm" data-goto="alerts">${S.banners.filter(b=>b.enabled).length} on · Manage</button></div>
       <h3>Applications</h3>
       ${S.forms.roles.map((r,i)=>`<div class="line"><span>${esc(r.name||"(unnamed)")}</span>${SW("","forms.roles."+i+".open")}</div>`).join("")}
       <h3>System status</h3>
@@ -638,10 +648,7 @@ updates:()=>`
 site:()=>`
 <div class="card"><h2>Minecraft server</h2>
   <div class="grid2">${F("Server address","site.serverIp")}${F("Discord invite link","site.discordUrl",{type:"url"})}</div>
-  <p class="hint" style="margin:0">The address is used by the Copy button and the live player count.</p></div>
-<div class="card"><h2>Announcement banner</h2><p class="hint">A strip across the top of the home page. Good for events, downtime or new videos.</p>
-  ${SW("Show the banner","site.announcement.enabled")}<div style="height:16px"></div>
-  ${F("Message","site.announcement.text")}<div class="grid2">${F("Link (optional)","site.announcement.link",{type:"url"})}${F("Link label","site.announcement.linkLabel",{ph:"Learn more ↗"})}</div></div>`,
+  <p class="hint" style="margin:0">The address is used by the Copy button and the live player count.</p></div>`,
 
 forms:formsView,
 
@@ -878,6 +885,60 @@ AFTER.theme=p=>{
   p.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{S.theme=Object.assign({},PRESETS[b.dataset.preset],{preset:b.dataset.preset});delete S.theme.name;touch();render(true)}));
   p.querySelectorAll("[data-th]").forEach(i=>i.addEventListener(i.tagName==="SELECT"?"change":"input",()=>{const k=i.dataset.th;S.theme[k]=k==="angle"?+i.value:i.value;S.theme.preset="custom";p.querySelectorAll(".preset").forEach(x=>x.classList.remove("on"));prev();touch()}));
   p.querySelector("#thReset").addEventListener("click",()=>{S.theme=Object.assign({},PRESETS.default,{preset:"default"});delete S.theme.name;touch();render(true)});
+};
+
+/* ---------------- Banners (label + colour + schedule) ---------------- */
+const SWATCH={Info:"#0b70a6",Good:"#127a4a",Warning:"#f1c76c",Critical:"#b3261e",Christmas:"#c0392b",Halloween:"#e8681a"};
+const lum=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255)};
+const toLocal=iso=>{if(!iso)return "";const d=new Date(iso);if(isNaN(d))return "";const z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+const fromLocal=v=>{if(!v)return "";const d=new Date(v);return isNaN(d)?"":d.toISOString()};
+const bnPrev=b=>`<div class="bnp" style="background:${b.color};color:${lum(b.color)>150?"#1b1400":"#fff"};${b.enabled?"":"opacity:.4"}">${b.label?`<b>${esc(b.label.replace(/:?\s*$/,":"))}</b>`:""}<span>${esc(b.text||"Your message appears here")}</span></div>`;
+const dt=(l,k,v)=>`<label class="f"><span>${l}</span><input type="datetime-local" data-b="${k}" data-dt="1" value="${toLocal(v)}"></label>`;
+const bnItem=(b,i)=>`<div class="item" data-i="${i}">
+ <div class="item-head"><b>Banner ${i+1}</b><button class="ibtn" data-act="up" title="Move up">↑</button><button class="ibtn" data-act="down" title="Move down">↓</button><button class="ibtn x" data-act="del" title="Delete">✕</button></div>
+ <div data-prev>${bnPrev(b)}</div>
+ <div class="grid2"><label class="f"><span>Label (shown in bold, e.g. Critical or Merry Christmas)</span><input type="text" data-b="label" value="${esc(b.label)}" placeholder="Critical"></label>
+ <label class="f"><span>Message</span><input type="text" data-b="text" value="${esc(b.text)}" placeholder="The server is down for maintenance."></label></div>
+ <label class="f"><span>Colour</span><div class="swatches"><input type="color" data-b="color" value="${b.color}">${Object.entries(SWATCH).map(([n,c])=>`<button type="button" data-sw="${c}" title="${n}" style="background:${c}"></button>`).join("")}</div></label>
+ <div class="grid2"><label class="f"><span>Link (optional)</span><input type="url" data-b="link" value="${esc(b.link)}" placeholder="https://"></label><label class="f"><span>Link label</span><input type="text" data-b="linkLabel" value="${esc(b.linkLabel)}" placeholder="Learn more ↗"></label></div>
+ <div class="grid2">${dt("Show from (optional)","start",b.start)}${dt("Hide after (optional)","end",b.end)}</div>
+ <div class="row" style="gap:24px;flex-wrap:wrap"><label class="chk"><input type="checkbox" data-b="enabled" ${b.enabled?"checked":""}> Show on site</label><label class="chk"><input type="checkbox" data-b="dismissible" ${b.dismissible?"checked":""}> Visitors can dismiss</label></div></div>`;
+VIEWS.alerts=()=>`<div class="card"><h2>Banners</h2><p class="hint">Coloured strips across the top of every site page. Give each one a label and colour, and optionally a start and end time so it switches on and off by itself. Remember to publish.</p>
+ ${S.banners.length?S.banners.map(bnItem).join(""):`<div class="empty">No banners yet.</div>`}
+ <div class="addbar"><button class="btn primary" data-add="">+ Banner</button><button class="btn danger" data-add="Critical">+ Critical</button><button class="btn" data-add="Christmas">+ Christmas</button><button class="btn" data-add="Halloween">+ Halloween</button></div></div>`;
+const BNDEF={"":["","", SWATCH.Info],Critical:["Critical","The server is currently down. We're working on it.",SWATCH.Critical],Christmas:["Merry Christmas","Happy Christmas everybody!",SWATCH.Christmas],Halloween:["Happy Halloween","Something wicked this way comes…",SWATCH.Halloween]};
+AFTER.alerts=p=>{
+  p.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const d=BNDEF[b.dataset.add];S.banners.push({id:uid(),enabled:true,label:d[0],text:d[1],color:d[2],link:"",linkLabel:"",dismissible:b.dataset.add!=="Critical",start:"",end:""});touch();render(true)}));
+  p.querySelectorAll(".item[data-i]").forEach(it=>{
+    const i=+it.dataset.i,B=()=>S.banners[i],upd=()=>{it.querySelector("[data-prev]").innerHTML=bnPrev(B())};
+    it.querySelectorAll("[data-b]").forEach(f=>{const go=()=>{const k=f.dataset.b;B()[k]=f.type==="checkbox"?f.checked:f.dataset.dt?fromLocal(f.value):f.value;upd();touch()};f.addEventListener("input",go);f.addEventListener("change",go)});
+    it.querySelectorAll("[data-sw]").forEach(s=>s.addEventListener("click",()=>{B().color=s.dataset.sw;it.querySelector('[data-b="color"]').value=s.dataset.sw;upd();touch()}));
+    it.querySelectorAll("[data-act]").forEach(x=>x.addEventListener("click",()=>{const a=x.dataset.act,L=S.banners;if(a==="del"){if(!confirm("Delete this banner?"))return;L.splice(i,1)}else{const j=a==="up"?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}touch();render(true)}));
+  });
+};
+
+/* ---------------- Scheduled themes (added to the Theme tab) ---------------- */
+const scHTML=(e,i)=>`<div class="item" data-si="${i}">
+ <div class="item-head"><b>${esc(e.theme.name||"Scheduled theme")}</b><button class="ibtn" data-sact="up" title="Higher priority">↑</button><button class="ibtn" data-sact="down" title="Lower priority">↓</button><button class="ibtn x" data-sact="del" title="Remove">✕</button></div>
+ <div class="grid2"><label class="f"><span>Theme</span><select data-sp>${Object.entries(PRESETS).map(([k,p])=>`<option value="${k}" ${e.theme.name===p.name?"selected":""}>${p.name}</option>`).join("")}<option value="_cur" ${e.theme.name==="My current theme"?"selected":""}>Copy of my current theme</option></select></label>
+ <label class="f"><span>Repeat</span><label class="chk" style="padding:10px 0"><input type="checkbox" data-s="yearly" ${e.yearly?"checked":""}> Every year on these dates</label></label></div>
+ <div class="grid2">${dt("Starts","start",e.start).replace('data-b=','data-s=')}${dt("Ends","end",e.end).replace('data-b=','data-s=')}</div></div>`;
+const _themeView=VIEWS.theme;
+VIEWS.theme=()=>_themeView()+`<div class="card"><h2>Schedule</h2><p class="hint">Switch themes automatically. When a schedule's dates cover the current time it replaces the theme above, then everything goes back afterwards. If two overlap, the higher one wins. This runs in the visitor's browser, so just publish once.</p>
+ ${S.themeSchedule.length?S.themeSchedule.map(scHTML).join(""):`<div class="empty">Nothing scheduled.</div>`}
+ <div class="addbar"><button class="btn primary" data-sadd="christmas">+ Christmas (1–27 Dec, yearly)</button><button class="btn" data-sadd="halloween">+ Halloween (24 Oct–1 Nov, yearly)</button><button class="btn" data-sadd="easter">+ Easter (pick dates)</button></div></div>`;
+const _themeAfter=AFTER.theme;
+AFTER.theme=p=>{
+  _themeAfter(p);
+  const y=new Date().getFullYear(),iso=(m,d,h=0)=>new Date(y,m,d,h,0).toISOString();
+  const PRE={christmas:[iso(11,1),iso(11,27,23),true],halloween:[iso(9,24),iso(10,1,23),true],easter:["","",false]};
+  p.querySelectorAll("[data-sadd]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.sadd,q=PRE[k];S.themeSchedule.push({id:uid(),start:q[0],end:q[1],yearly:q[2],theme:Object.assign({},PRESETS[k])});touch();render(true)}));
+  p.querySelectorAll(".item[data-si]").forEach(it=>{
+    const i=+it.dataset.si,E=()=>S.themeSchedule[i];
+    it.querySelectorAll("[data-s]").forEach(f=>{const go=()=>{const k=f.dataset.s;E()[k]=f.type==="checkbox"?f.checked:fromLocal(f.value);touch()};f.addEventListener("input",go);f.addEventListener("change",go)});
+    it.querySelector("[data-sp]").addEventListener("change",e=>{const v=e.target.value;E().theme=v==="_cur"?Object.assign({},S.theme,{name:"My current theme"}):Object.assign({},PRESETS[v]);touch();render(true)});
+    it.querySelectorAll("[data-sact]").forEach(x=>x.addEventListener("click",()=>{const a=x.dataset.sact,L=S.themeSchedule;if(a==="del")L.splice(i,1);else{const j=a==="up"?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}touch();render(true)}));
+  });
 };
 
 /* ---------------- boot / login ---------------- */

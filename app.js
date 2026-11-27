@@ -33,11 +33,24 @@ function themeCSS(t){
 .button.primary:hover,.topbar .discord:hover,.role-tab.selected{background:${t.accent}!important}
 .topbar nav a.active,.topbar nav a[aria-current="page"]{background:rgba(${A},.13)!important}`;
 }
-function applyTheme(t,cache){
+function schedActive(e,now){
+  const s=Date.parse(e.start),en=Date.parse(e.end);if(isNaN(s)||isNaN(en))return false;
+  if(!e.yearly)return now>=s&&now<=en;
+  const S=new Date(s),E=new Date(en),y=new Date(now).getFullYear();
+  for(const d of [-1,0]){
+    const a=new Date(y+d,S.getMonth(),S.getDate(),S.getHours(),S.getMinutes()).getTime();
+    let b=new Date(y+d,E.getMonth(),E.getDate(),E.getHours(),E.getMinutes()).getTime();
+    if(b<a)b=new Date(y+d+1,E.getMonth(),E.getDate(),E.getHours(),E.getMinutes()).getTime();
+    if(now>=a&&now<=b)return true;
+  }
+  return false;
+}
+// the first scheduled theme whose dates cover right now wins; otherwise the base theme
+function pickTheme(base,sched){const now=Date.now(),hit=(sched||[]).find(e=>e&&e.theme&&schedActive(e,now));return hit?hit.theme:base;}
+function applyTheme(t){
   let st=document.getElementById("themeStyle");
   if(!st){st=document.createElement("style");st.id="themeStyle";document.head.appendChild(st);}
   const css=themeCSS(t);st.textContent=css;
-  if(cache){try{css?localStorage.setItem("mirage-theme",JSON.stringify(t)):localStorage.removeItem("mirage-theme");}catch(_){}}
   document.getElementById("themeFx")?.remove();
   const kind=t&&t.fx;
   if(!css||!["snow","petals","embers"].includes(kind)||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -46,10 +59,10 @@ function applyTheme(t,cache){
   document.body.appendChild(f);
 }
 // instant apply from the last published theme, so there's no flash before content.json loads
-try{if(!/[?&]preview=1/.test(location.search)){const t=JSON.parse(localStorage.getItem("mirage-theme"));if(t)applyTheme(t,false);}}catch(_){}
+try{if(!/[?&]preview=1/.test(location.search)){const k=JSON.parse(localStorage.getItem("mirage-theme"));if(k)applyTheme(pickTheme(k.theme,k.sched));}}catch(_){}
 
 function applyContent(c){
-  try{applyTheme(c.theme,!IS_PREVIEW);}catch(_){}
+  try{applyTheme(pickTheme(c.theme,c.themeSchedule));if(!IS_PREVIEW)localStorage.setItem("mirage-theme",JSON.stringify({theme:c.theme,sched:c.themeSchedule||[]}));}catch(_){}
   if(!c) return;
   document.querySelectorAll("[data-c]").forEach(n=>{
     const v=getPath(c,n.dataset.c);
@@ -64,15 +77,30 @@ function applyContent(c){
   if(c.site?.discordUrl) document.querySelectorAll('a[href^="https://discord.gg/"]').forEach(a=>a.setAttribute("href",safeUrl(c.site.discordUrl)));
   if(Number.isFinite(c.videoRail?.speed)) RAIL_SPEED=c.videoRail.speed;
 
-  // Announcement banner (homepage only)
-  const bar=document.getElementById("announceBar");
-  const an=c.site?.announcement;
-  if(bar && an?.enabled && an.text){
-    bar.textContent="";
-    bar.appendChild(el("span",{text:an.text}));
-    if(an.link) bar.appendChild(el("a",{href:safeUrl(an.link),target:"_blank",rel:"noopener",text:an.linkLabel||"Learn more ↗"}));
-    bar.hidden=false;
-  }
+  // Alert banners on every page: label + message, any colour, optional schedule.
+  (function(){
+    let list=Array.isArray(c.banners)?c.banners.slice():[];
+    const an=c.site?.announcement;
+    if(!list.length&&an?.enabled&&an.text)list=[{id:"legacy",enabled:true,color:"#0b70a6",text:an.text,link:an.link,linkLabel:an.linkLabel}];
+    const now=Date.now(),hex=v=>/^#[0-9a-f]{6}$/i.test(v||"")?v:"#0b70a6";
+    const live=b=>{if(!b||!b.enabled||!b.text)return false;const s=b.start&&Date.parse(b.start),e=b.end&&Date.parse(b.end);return !(s&&now<s)&&!(e&&now>e);};
+    const dark=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))>150;};
+    let wrap=document.getElementById("alertStack");
+    if(!wrap){wrap=el("div",{id:"alertStack",class:"alert-stack"});document.body.prepend(wrap);}
+    wrap.textContent="";
+    list.filter(live).forEach(b=>{
+      const key="mirage-dismiss-"+(b.id||"x")+"-"+b.text.length+(b.label||"").length;
+      let gone=false;try{gone=b.dismissible&&localStorage.getItem(key);}catch(_){}
+      if(gone)return;
+      const col=hex(b.color),bar=el("div",{class:"alert-bar",role:"status"});
+      bar.style.background=col;bar.style.color=dark(col)?"#1b1400":"#fff";
+      if(b.label)bar.appendChild(el("b",{class:"alert-label",text:b.label.replace(/:?\s*$/,":")}));
+      bar.appendChild(el("span",{text:b.text}));
+      if(b.link)bar.appendChild(el("a",{href:safeUrl(b.link),target:"_blank",rel:"noopener",text:b.linkLabel||"Learn more ↗"}));
+      if(b.dismissible){const x=el("button",{class:"alert-x",type:"button","aria-label":"Dismiss",text:"✕"});x.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch(_){}bar.remove();});bar.appendChild(x);}
+      wrap.appendChild(bar);
+    });
+  })();
 
   // Disclaimer paragraphs
   const dis=document.getElementById("disclaimerBody");
