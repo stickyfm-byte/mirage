@@ -1,7 +1,7 @@
 {
   "site": {
     "serverIp": "mc.miragesmp.org",
-    "discordUrl": "https://discord.gg/mirageevents",
+    "discordUrl": "https://discord.gg/TNsVHd9nMt",
     "announcement": {
       "enabled": false,
       "text": "Today, 11th November, marks Remembrance Day. We honour and remember all those who served and sacrificed their lives. Lest We Forget.",
@@ -590,14 +590,14 @@
     "text": "This page contains the rules, policies and agreements that apply to Mirage Productions, its Minecraft server, events, community spaces and recruitment processes. Please read the documents relevant to your use of Mirage."
   },
   "theme": {
+    "preset": "christmas",
     "from": "#0a1f14",
     "mid": "#14402a",
     "to": "#6a1620",
     "angle": 160,
     "accent": "#ffd56b",
     "accent2": "#ff6b6b",
-    "fx": "snow",
-    "preset": "christmas"
+    "fx": "snow"
   },
   "themeSchedule": [],
   "banners": []
