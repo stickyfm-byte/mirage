@@ -221,7 +221,7 @@
     "successText": "Thanks for applying to Mirage. The team will review it and get in touch on Discord or by email.",
     "submitLabel": "Send application",
     "privacyNote": "Your details go to the Mirage team and are shared with authorised reviewers in a private Discord channel.",
-    "minAge": 13,
+    "minAge": 14,
     "roles": [
       {
         "name": "Actor",
@@ -544,7 +544,7 @@
     ],
     "core": {
       "legend": "About you",
-      "sub": "Reviewers use these to find and contact you. You must be 13 or older to apply.",
+      "sub": "Reviewers use these to find and contact you. You must be 14 or older to apply.",
       "fields": [
         {
           "key": "Minecraft Username",
