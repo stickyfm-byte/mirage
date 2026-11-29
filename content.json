@@ -604,18 +604,5 @@
     "fx": "snow"
   },
   "themeSchedule": [],
-  "banners": [
-    {
-      "id": "qklf7j86f",
-      "enabled": true,
-      "label": "",
-      "text": "",
-      "color": "#0b70a6",
-      "link": "",
-      "linkLabel": "",
-      "dismissible": true,
-      "start": "",
-      "end": ""
-    }
-  ]
+  "banners": []
 }
