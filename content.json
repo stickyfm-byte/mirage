@@ -82,7 +82,7 @@
     },
     {
       "id": "KSy0v6ViFgQ",
-      "title": "Surviving The Minecraft Farlands"
+      "title": ""
     }
   ],
   "videoRail": {
@@ -604,5 +604,18 @@
     "fx": "snow"
   },
   "themeSchedule": [],
-  "banners": []
+  "banners": [
+    {
+      "id": "qklf7j86f",
+      "enabled": true,
+      "label": "",
+      "text": "",
+      "color": "#0b70a6",
+      "link": "",
+      "linkLabel": "",
+      "dismissible": true,
+      "start": "",
+      "end": ""
+    }
+  ]
 }
