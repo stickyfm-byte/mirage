@@ -602,14 +602,14 @@
     ]
   },
   "theme": {
-    "preset": "default",
-    "from": "#061a2b",
-    "mid": "#0b2e4a",
-    "to": "#245f8b",
-    "angle": 180,
-    "accent": "#65eaff",
-    "accent2": "#ffcf8a",
-    "fx": "none"
+    "from": "#0a1f14",
+    "mid": "#14402a",
+    "to": "#6a1620",
+    "angle": 160,
+    "accent": "#ffd56b",
+    "accent2": "#ff6b6b",
+    "fx": "snow",
+    "preset": "christmas"
   },
   "themeSchedule": [],
   "banners": [
