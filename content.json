@@ -604,5 +604,18 @@
     "fx": "snow"
   },
   "themeSchedule": [],
-  "banners": []
+  "banners": [
+    {
+      "id": "qm25ofrh2",
+      "enabled": true,
+      "label": "Christmas PvP Event on 23rd of December",
+      "text": "Join us on PVPHQ for a festive day of random kits, team battles and player duels. All members are welcome!",
+      "color": "#9d1c15",
+      "link": "",
+      "linkLabel": "",
+      "dismissible": false,
+      "start": "",
+      "end": ""
+    }
+  ]
 }
