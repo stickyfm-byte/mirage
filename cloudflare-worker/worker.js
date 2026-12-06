@@ -46,19 +46,6 @@ const LEGACY_ALIASES = {
 
 const INLINE_FIELDS = new Set(["Minecraft Username", "Discord", "Age", "Role"]);
 
-// Accept both the stable field keys used by the standalone application pages and
-// the question labels used by the editable forms in content.json.
-function submittedValue(input, name) {
-  if (input[name] !== undefined) return input[name];
-  const directAlias = LEGACY_ALIASES[name];
-  if (directAlias && input[directAlias] !== undefined) return input[directAlias];
-  const match = Object.entries(LEGACY_ALIASES).find(([key, alias]) =>
-    alias.toLowerCase() === String(name).toLowerCase()
-  );
-  if (match && input[match[0]] !== undefined) return input[match[0]];
-  return "";
-}
-
 function json(data, status, origin = "") {
   const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
   if (origin) {
@@ -128,7 +115,7 @@ function validateDynamic(def, input) {
     const type = q.type || "text";
     const options = Array.isArray(q.options) ? q.options.map(String) : [];
     const max = Math.min(Number(q.maxLength) || (type === "textarea" ? 1000 : 200), 1000);
-    let value = clean(submittedValue(input, q.label), max);
+    let value = clean(input[q.label], max);
     if (!value) {
       if (q.required) return bad(`Please answer: ${label}`);
       continue;
@@ -163,7 +150,7 @@ function validateLegacy(input) {
   if (!role) return bad("Please choose a valid application role.");
   const fields = { Role: role };
   for (const [name, max] of Object.entries(FIELD_LIMITS)) {
-    const value = clean(submittedValue(input, name), max);
+    const value = clean(input[name] ?? input[LEGACY_ALIASES[name]], max);
     if (value) fields[name] = value;
   }
   if (!fields["Minecraft Username"] || !fields.Email || !fields.Discord || !fields.Age) return bad("Please complete all required fields.");
@@ -172,12 +159,10 @@ function validateLegacy(input) {
   if (!Number.isInteger(age) || age < 13 || age > 99) return bad("Please enter a valid age.");
   if (role === "Moderator") {
     const required = ["Timezone", "Availability", "Past Staff Experience", "Moderation Experience", "Scenario Response", "Conflict Handling", "Why Moderator"];
-    const missing = required.filter(name => !fields[name]);
-    if (missing.length) return bad("Please complete these required Moderator fields: " + missing.join(", "));
+    if (required.some(name => !fields[name])) return bad("Please complete all required Moderator fields.");
   } else if (role === "Script Writer") {
     const required = ["Timezone", "Availability", "Writing Experience", "Why Script Writer", "Story Approach", "Writing Sample", "Teamwork"];
-    const missing = required.filter(name => !fields[name]);
-    if (missing.length) return bad("Please complete these required Script Writer fields: " + missing.join(", "));
+    if (required.some(name => !fields[name])) return bad("Please complete all required Script Writer fields.");
   } else if (!fields.Application) {
     return bad("Please complete the Application field.");
   }

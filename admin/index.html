@@ -239,6 +239,7 @@ input[type=datetime-local]{width:100%;background:var(--field);border:1px solid v
 .swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline:1px solid var(--line2)}.swatches button:hover{border-color:#fff}
 .swatches input[type=color]{width:36px;height:30px;padding:0;border:1px solid var(--line);border-radius:7px;background:none;cursor:pointer}
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -317,6 +318,8 @@ function normalise(c){
   c.site.announcement=Object.assign({enabled:false,text:"",link:"",linkLabel:""},c.site.announcement);
   c.theme=Object.assign({preset:"default"},PRESETS.default,c.theme);delete c.theme.name;
   c.themeSchedule=Array.isArray(c.themeSchedule)?c.themeSchedule:[];
+  c.events=Object.assign({title:"Events",text:"",items:[]},c.events);
+  c.events.items=(Array.isArray(c.events.items)?c.events.items:[]).map(e=>Object.assign({id:"e"+Math.random().toString(36).slice(2,9),section:"future",title:"",description:"",date:"",location:"",link:"",linkLabel:""},e));
   c.banners=(Array.isArray(c.banners)?c.banners:[]).map(b=>Object.assign({id:uid(),enabled:true,label:"",text:"",color:"#0b70a6",link:"",linkLabel:"",dismissible:true,start:"",end:""},b));
   if(!c.banners.length&&c.site.announcement.enabled&&c.site.announcement.text){c.banners.push({id:uid(),enabled:true,label:"",text:c.site.announcement.text,color:"#0b70a6",link:c.site.announcement.link||"",linkLabel:c.site.announcement.linkLabel||"",dismissible:false,start:"",end:""});c.site.announcement.enabled=false}
   c.hero=Object.assign({tag:"",titleLine1:"",titleLine2:"",text:"",buttonLabel:""},c.hero);
@@ -455,6 +458,7 @@ dash:'<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',
 home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
 videos:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
 creators:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-5-6"/>',
+events:'<path d="M8 3v3M16 3v3M4 9h16"/><rect x="4" y="5" width="16" height="16" rx="2"/>',
 updates:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1"/><circle cx="12" cy="12" r="3"/>',
 forms:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>',
 support:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>',
@@ -475,7 +479,7 @@ const PRESETS={
 };
 const NAV=[
  ["Overview",[["dash","Dashboard"]]],
- ["Website",[["home","Homepage"],["videos","Videos"],["creators","Creators"],["updates","Changelog"],["site","Banner & server"],["alerts","Banners"],["theme","Theme"]]],
+ ["Website",[["home","Homepage"],["videos","Videos"],["creators","Creators"],["updates","Changelog"],["events","Events"],["site","Banner & server"],["alerts","Banners"],["theme","Theme"]]],
  ["Pages",[["forms","Applications"],["support","Support"],["legal","Legal & EULA"],["status","Status board"],["footer","Footer & links"]]],
  ["Tools",[["media","Media"],["history","History & backup"]]]
 ];
@@ -938,6 +942,34 @@ AFTER.theme=p=>{
     it.querySelectorAll("[data-s]").forEach(f=>{const go=()=>{const k=f.dataset.s;E()[k]=f.type==="checkbox"?f.checked:fromLocal(f.value);touch()};f.addEventListener("input",go);f.addEventListener("change",go)});
     it.querySelector("[data-sp]").addEventListener("change",e=>{const v=e.target.value;E().theme=v==="_cur"?Object.assign({},S.theme,{name:"My current theme"}):Object.assign({},PRESETS[v]);touch();render(true)});
     it.querySelectorAll("[data-sact]").forEach(x=>x.addEventListener("click",()=>{const a=x.dataset.sact,L=S.themeSchedule;if(a==="del")L.splice(i,1);else{const j=a==="up"?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}touch();render(true)}));
+  });
+};
+
+/* ---------------- Events page ---------------- */
+const EVSEC=[["current","Current events"],["future","Future events"],["previous","Previous events"]];
+const evItem=(e,i)=>`<div class="item" data-ei="${i}">
+ <div class="item-head"><b>${esc(e.title||"Untitled event")}</b><button class="ibtn" data-eact="up" title="Move up">↑</button><button class="ibtn" data-eact="down" title="Move down">↓</button><button class="ibtn x" data-eact="del" title="Delete">✕</button></div>
+ <div class="grid2"><label class="f"><span>Title</span><input type="text" data-e="title" value="${esc(e.title)}"></label>
+ <label class="f"><span>Section</span><select data-e="section">${EVSEC.map(([k,n])=>`<option value="${k}" ${e.section===k?"selected":""}>${n}</option>`).join("")}</select></label></div>
+ <label class="f"><span>Description</span><textarea data-e="description" rows="3">${esc(e.description)}</textarea></label>
+ <div class="grid2"><label class="f"><span>Date / time (any wording)</span><input type="text" data-e="date" value="${esc(e.date)}" placeholder="Sat 14 Dec, 8pm GMT"></label>
+ <label class="f"><span>Location</span><input type="text" data-e="location" value="${esc(e.location)}" placeholder="Mirage server"></label></div>
+ <div class="grid2"><label class="f"><span>Link (optional)</span><input type="url" data-e="link" value="${esc(e.link)}" placeholder="https://"></label>
+ <label class="f"><span>Link label</span><input type="text" data-e="linkLabel" value="${esc(e.linkLabel)}" placeholder="More info ↗"></label></div></div>`;
+VIEWS.events=()=>{const E=S.events;return `<div class="card"><h2>Events page</h2><p class="hint">Shown at /events/. Events posted with the bot's /event-notice command appear here too. Publish to put your changes live.</p>
+ <div class="grid2"><label class="f"><span>Page title</span><input type="text" data-ep="title" value="${esc(E.title)}"></label><label class="f"><span>Intro text</span><input type="text" data-ep="text" value="${esc(E.text)}"></label></div></div>`+
+ EVSEC.map(([k,n])=>{const rows=E.items.map((e,i)=>[e,i]).filter(([e])=>e.section===k);
+  return `<div class="card"><h2>${n}</h2>${rows.length?rows.map(([e,i])=>evItem(e,i)).join(""):`<div class="empty">Nothing here yet.</div>`}<div class="addbar"><button class="btn primary" data-eadd="${k}">+ Add to ${n.toLowerCase()}</button></div></div>`}).join("")};
+AFTER.events=p=>{
+  p.querySelectorAll("[data-ep]").forEach(f=>f.addEventListener("input",()=>{S.events[f.dataset.ep]=f.value;touch()}));
+  p.querySelectorAll("[data-eadd]").forEach(b=>b.addEventListener("click",()=>{S.events.items.unshift({id:"e"+Math.random().toString(36).slice(2,9),section:b.dataset.eadd,title:"New event",description:"",date:"",location:"",link:"",linkLabel:""});touch();render(true)}));
+  p.querySelectorAll(".item[data-ei]").forEach(it=>{
+    const i=+it.dataset.ei,L=S.events.items;
+    it.querySelectorAll("[data-e]").forEach(f=>{const go=()=>{L[i][f.dataset.e]=f.value;if(f.dataset.e==="title")it.querySelector(".item-head b").textContent=f.value||"Untitled event";touch()};f.addEventListener("input",go);if(f.tagName==="SELECT")f.addEventListener("change",()=>{go();render(true)})});
+    it.querySelectorAll("[data-eact]").forEach(x=>x.addEventListener("click",()=>{const a=x.dataset.eact;
+      if(a==="del"){if(!confirm("Delete this event?"))return;L.splice(i,1)}
+      else{let j=i;do{j+=a==="up"?-1:1}while(j>=0&&j<L.length&&L[j].section!==L[i].section);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}
+      touch();render(true)}));
   });
 };
 

@@ -1,11 +1,11 @@
 {
   "site": {
     "serverIp": "mc.miragesmp.org",
-    "discordUrl": "https://discord.gg/TNsVHd9nMt",
+    "discordUrl": "https://discord.gg/mirageevents",
     "announcement": {
       "enabled": false,
-      "text": "Today, 11th November, marks Remembrance Day. We honour and remember all those who served and sacrificed their lives. Lest We Forget.",
-      "link": "https://www.bbc.co.uk/newsround/articles/cn51g5dw35no",
+      "text": "",
+      "link": "",
       "linkLabel": ""
     },
     "showLabels": false
@@ -79,10 +79,6 @@
     {
       "id": "Rbsx7DU7JdE",
       "title": ""
-    },
-    {
-      "id": "KSy0v6ViFgQ",
-      "title": ""
     }
   ],
   "videoRail": {
@@ -96,7 +92,7 @@
       "head": "assets/ykni-head.png",
       "profile": "https://namemc.com/profile/ykni.8",
       "yt": "https://www.youtube.com/@yknimc",
-      "role": "Minecraft Creator"
+      "role": "Minecraft creator"
     },
     {
       "name": "NaltRexo",
@@ -105,16 +101,16 @@
       "head": "",
       "profile": "https://namemc.com/profile/NaltRexo.2",
       "yt": "https://www.youtube.com/@naltrexi",
-      "role": "Minecraft Creator"
+      "role": "Minecraft creator"
     },
     {
-      "name": "Kingstqn",
-      "lookup": "kingstqn",
+      "name": "Kingstxn__",
+      "lookup": "Kingstxn__",
       "uuid": "",
       "head": "",
-      "profile": "https://namemc.com/profile/kingstqn.1",
+      "profile": "https://namemc.com/profile/Kingstxn__.1",
       "yt": "https://www.youtube.com/@Kingston_isGud",
-      "role": "Minecraft Creator"
+      "role": "Minecraft creator"
     }
   ],
   "status": {
@@ -182,27 +178,23 @@
   "footer": {
     "officialLinks": [
       {
-        "label": "Official Mirage Website",
+        "label": "Website",
         "url": "https://miragesmp.org/"
       },
       {
-        "label": "Official Mirage Discord",
+        "label": "Discord",
         "url": "https://discord.gg/mirageevents"
       },
       {
-        "label": "Official Mirage Support",
-        "url": "https://support.miragesmp.org"
-      },
-      {
-        "label": "Ykni CC",
+        "label": "ykni",
         "url": "https://www.youtube.com/@yknimc"
       },
       {
-        "label": "Nalt CC",
+        "label": "Nalt",
         "url": "https://www.youtube.com/@naltrexi"
       },
       {
-        "label": "Kingston CC",
+        "label": "Kingston",
         "url": "https://www.youtube.com/@Kingston_isGud"
       }
     ],
@@ -219,9 +211,6 @@
     "rolesHeading": "Choose a role",
     "successTitle": "Application sent",
     "successText": "Thanks for applying to Mirage. The team will review it and get in touch on Discord or by email.",
-    "submitLabel": "Send application",
-    "privacyNote": "Your details go to the Mirage team and are shared with authorised reviewers in a private Discord channel.",
-    "minAge": 14,
     "roles": [
       {
         "name": "Actor",
@@ -542,9 +531,12 @@
         ]
       }
     ],
+    "submitLabel": "Send application",
+    "privacyNote": "Your details go to the Mirage team and are shared with authorised reviewers in a private Discord channel.",
+    "minAge": 13,
     "core": {
       "legend": "About you",
-      "sub": "Reviewers use these to find and contact you. You must be 14 or older to apply.",
+      "sub": "Reviewers use these to find and contact you. You must be 13 or older to apply.",
       "fields": [
         {
           "key": "Minecraft Username",
@@ -564,7 +556,7 @@
         {
           "key": "Age",
           "label": "Age",
-          "placeholder": "14 or older"
+          "placeholder": "13 or older"
         }
       ]
     }
@@ -573,11 +565,13 @@
     "eyebrow": "Mirage support",
     "title": "How can we help?",
     "text": "For assistance with Mirage, submit a ticket through our official support portal. Our team will review your enquiry and respond through the support system.",
-    "cardEyebrow": "Official Support Portal",
+    "cardEyebrow": "Official support portal",
     "cardTitle": "Contact the Support Team",
     "cardText": "Use the portal to submit a support ticket, report an issue, or request assistance. Our team will reply through the support system.",
-    "securityTitle": "Stay safe",
     "securityNote": "Never share your password, verification codes, API keys, or account recovery details. Mirage staff will never ask for your password.",
+    "buttonLabel": "Open Support Portal ↗",
+    "buttonUrl": "https://support.miragesmp.org/",
+    "securityTitle": "Stay safe",
     "tipsTitle": "What to include",
     "tips": [
       "Your Minecraft username and Discord name",
@@ -585,37 +579,15 @@
       "Screenshots or a short clip, if you have them"
     ],
     "contactsTitle": "Other ways to reach us",
-    "discordLabel": "Ask on Discord ↗",
-    "buttonLabel": "Open Support Portal ↗",
-    "buttonUrl": "https://support.miragesmp.org/"
+    "discordLabel": "Ask on Discord ↗"
   },
   "legal": {
     "title": "Legal & Policies",
     "text": "This page contains the rules, policies and agreements that apply to Mirage Productions, its Minecraft server, events, community spaces and recruitment processes. Please read the documents relevant to your use of Mirage."
   },
-  "theme": {
-    "preset": "christmas",
-    "from": "#0a1f14",
-    "mid": "#14402a",
-    "to": "#6a1620",
-    "angle": 160,
-    "accent": "#ffd56b",
-    "accent2": "#ff6b6b",
-    "fx": "snow"
-  },
-  "themeSchedule": [],
-  "banners": [
-    {
-      "id": "qm25ofrh2",
-      "enabled": true,
-      "label": "Christmas PvP Event on 23rd of December",
-      "text": "Join us on PVPHQ for a festive day of random kits, team battles and player duels. All members are welcome!",
-      "color": "#9d1c15",
-      "link": "",
-      "linkLabel": "",
-      "dismissible": false,
-      "start": "",
-      "end": ""
-    }
-  ]
+  "events": {
+    "title": "Events",
+    "text": "Everything happening in the world of Mirage: what's on now, what's coming, and what came before.",
+    "items": []
+  }
 }

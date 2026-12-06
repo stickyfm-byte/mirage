@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#031827">
+  <title>Events — Mirage Productions</title>
+  <meta name="description" content="Current, upcoming and past events from Mirage Productions.">
+  <link rel="canonical" href="https://miragesmp.org/events/">
+  <meta property="og:site_name" content="Mirage Productions">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Events — Mirage Productions">
+  <meta property="og:description" content="Current, upcoming and past events from Mirage Productions.">
+  <meta property="og:url" content="https://miragesmp.org/events/">
+  <meta property="og:image" content="https://miragesmp.org/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Events — Mirage Productions">
+  <meta name="twitter:description" content="Current, upcoming and past events from Mirage Productions.">
+  <meta name="twitter:image" content="https://miragesmp.org/assets/og-image.jpg">
+  <link rel="icon" href="../assets/mirage-m.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="/assets/consent.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="haze" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.003 0.018" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="9s" values="0.003 0.018;0.005 0.026;0.003 0.018" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <div class="gradient-bg" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="/"><span><b>Mirage</b><small>Productions</small></span></a>
+    <nav><a href="/">Home</a><a href="/info/">About</a><a href="/events/" class="active" aria-current="page">Events</a><a href="/forms/">Forms</a><a href="/status/">Status</a><a href="/updates/">Updates</a><a href="/support/">Support</a><a href="/legal/">Legal</a></nav>
+    <a class="discord" href="https://discord.gg/mirageevents" target="_blank" rel="noopener">Discord ↗</a>
+  </header>
+
+  <main class="events-page">
+    <section class="ev-hero">
+      <h1 id="evTitle">Events</h1>
+      <p class="lead" id="evText"></p>
+    </section>
+    <div id="eventsRoot" aria-live="polite"></div>
+  </main>
+
+  <footer>
+    <div class="footer-brand"><img src="../assets/Untitled612_20261101132623-removebg-preview.png" alt="Mirage SMP"></div>
+    <div class="footer-actions"><a href="/">Home</a><a href="/info/">About</a><a href="/events/">Events</a><a href="/forms/">Forms</a><a href="/status/">Status</a><a href="/updates/">Updates</a><a href="/support/">Support</a><a href="/legal/">Legal &amp; Policies</a><a href="/legal/#privacy" data-cookie-settings>Cookie settings</a></div>
+    <div class="official-links"><b>Official Links</b><a href="https://miragesmp.org/" target="_blank" rel="noopener">Website</a><a href="https://discord.gg/mirageevents" target="_blank" rel="noopener">Discord</a><a href="https://www.youtube.com/@yknimc" target="_blank" rel="noopener">ykni</a><a href="https://www.youtube.com/@naltrexi" target="_blank" rel="noopener">Nalt</a><a href="https://www.youtube.com/@Kingston_isGud" target="_blank" rel="noopener">Kingston</a></div>
+    <div class="official-emails"><b>Contact</b><a href="mailto:contact@miragesmp.org">contact@miragesmp.org</a><a href="mailto:applications@miragesmp.org">applications@miragesmp.org</a><a href="mailto:staff@miragesmp.org">staff@miragesmp.org</a></div>
+    <small>© <span id="year"></span> Mirage Productions. Minecraft is a trademark of Mojang Studios.</small>
+  </footer>
+  <script src="../app.js"></script>
+</body>
+</html>

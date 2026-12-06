@@ -59,9 +59,46 @@ function applyTheme(t){
   document.body.appendChild(f);
 }
 // instant apply from the last published theme, so there's no flash before content.json loads
-try{if(!/[?&]preview=1/.test(location.search)){const k=JSON.parse(localStorage.getItem("mirage-theme"));if(k)applyTheme(pickTheme(k.theme,k.sched));}}catch(_){}
+try{if(!/[?&]preview=1/.test(location.search)){const k=JSON.parse(localStorage.getItem("mirage-theme"));if(k)applyTheme(pickTheme(k.theme||k,k.sched));}}catch(_){}
+
+// ---------------------------------------------------------------------------
+// Events page (edited in /admin/ > Events, or posted with the bot's /event-notice)
+// ---------------------------------------------------------------------------
+const EVENT_SECTIONS=[
+  ["current","Current events","Happening right now.","Nothing is running at the moment. Check the upcoming events below."],
+  ["future","Future events","Coming up next.","No events announced yet. Join the Discord to hear first."],
+  ["previous","Previous events","Looking back.","Past events will be listed here."]
+];
+function renderEvents(ev){
+  const root=document.getElementById("eventsRoot");
+  if(!root)return;
+  ev=ev||{};
+  const t=document.getElementById("evTitle"),x=document.getElementById("evText");
+  if(t&&ev.title)t.textContent=ev.title;
+  if(x)x.textContent=ev.text||"";
+  const items=Array.isArray(ev.items)?ev.items:[];
+  root.textContent="";
+  EVENT_SECTIONS.forEach(([key,name,sub,empty])=>{
+    const list=items.filter(i=>i&&i.section===key&&i.title);
+    const grid=el("div",{class:"ev-grid"});
+    if(!list.length)grid.appendChild(el("p",{class:"ev-empty",text:empty}));
+    list.forEach(i=>{
+      const card=el("article",{class:"ev-card"});
+      if(i.date)card.appendChild(el("span",{class:"ev-date",text:i.date}));
+      card.appendChild(el("h3",{text:i.title}));
+      if(i.description)card.appendChild(el("p",{class:"ev-desc",text:i.description}));
+      if(i.location)card.appendChild(el("span",{class:"ev-loc",text:i.location}));
+      if(i.link)card.appendChild(el("a",{class:"button secondary",href:safeUrl(i.link),target:"_blank",rel:"noopener",text:i.linkLabel||"More info ↗"}));
+      grid.appendChild(card);
+    });
+    root.appendChild(el("section",{class:"ev-sec ev-"+key,id:key},[
+      el("div",{class:"section-head"},[el("div",{},[el("h2",{text:name})]),el("p",{text:sub})]),grid
+    ]));
+  });
+}
 
 function applyContent(c){
+  try{renderEvents(c.events);}catch(_){}
   try{applyTheme(pickTheme(c.theme,c.themeSchedule));if(!IS_PREVIEW)localStorage.setItem("mirage-theme",JSON.stringify({theme:c.theme,sched:c.themeSchedule||[]}));}catch(_){}
   if(!c) return;
   document.querySelectorAll("[data-c]").forEach(n=>{
@@ -742,7 +779,7 @@ function restoreDraft(role){
   nav.addEventListener("click",e=>{if(e.target.closest("a"))set(false);});
   document.addEventListener("click",e=>{if(!bar.contains(e.target))set(false);});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false);});
-  window.addEventListener("resize",()=>{if(innerWidth>860)set(false);});
+  window.addEventListener("resize",()=>{if(innerWidth>1000)set(false);});
   const onScroll=()=>bar.classList.toggle("is-scrolled",scrollY>12);
   onScroll();addEventListener("scroll",onScroll,{passive:true});
 })();
