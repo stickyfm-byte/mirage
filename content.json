@@ -587,18 +587,29 @@
   },
   "events": {
     "title": "Events",
-    "text": "Everything happening in the world of Mirage: what's on now, what's coming, and what came before.",
-    "items": []
+    "text": "A central place for everything happening across Mirage, featuring current events, upcoming activities and an archive of past occasions. Stay informed about what's happening, what's ahead and everything that has shaped the community.",
+    "items": [
+      {
+        "id": "exaghf6d",
+        "section": "future",
+        "title": "Mirage Christmas PvP Event",
+        "description": "Join Mirage for a special Christmas PvP event hosted on PVPHQ. Participants will compete using a variety of randomly selected PvP kits, taking part in team battles and individual duels against other members. A relaxed festive gathering focused on friendly competition and community participation.",
+        "date": "23 December 2026",
+        "location": "play.pvphq.com",
+        "link": "",
+        "linkLabel": ""
+      }
+    ]
   },
   "theme": {
-    "from": "#0a1f14",
-    "mid": "#14402a",
-    "to": "#6a1620",
-    "angle": 160,
-    "accent": "#ffd56b",
-    "accent2": "#ff6b6b",
-    "fx": "snow",
-    "preset": "christmas"
+    "preset": "default",
+    "from": "#061a2b",
+    "mid": "#0b2e4a",
+    "to": "#245f8b",
+    "angle": 180,
+    "accent": "#65eaff",
+    "accent2": "#ffcf8a",
+    "fx": "none"
   },
   "themeSchedule": [],
   "banners": [
