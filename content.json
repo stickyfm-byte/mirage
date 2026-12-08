@@ -434,7 +434,7 @@
       },
       {
         "name": "Moderator",
-        "open": true,
+        "open": false,
         "note": "",
         "closesOn": "",
         "color": "#ED4245",
@@ -602,14 +602,14 @@
     ]
   },
   "theme": {
+    "preset": "christmas",
     "from": "#0a1f14",
     "mid": "#14402a",
     "to": "#6a1620",
     "angle": 160,
     "accent": "#ffd56b",
     "accent2": "#ff6b6b",
-    "fx": "snow",
-    "preset": "christmas"
+    "fx": "snow"
   },
   "themeSchedule": [],
   "banners": []
