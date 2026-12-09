@@ -187,6 +187,10 @@
         "url": "https://miragesmp.org/"
       },
       {
+        "label": "Mirage X Account",
+        "url": "https://x.com/PlayMirageSMP"
+      },
+      {
         "label": "Discord",
         "url": "https://discord.gg/mirageevents"
       },
@@ -607,14 +611,14 @@
     ]
   },
   "theme": {
-    "preset": "christmas",
     "from": "#0a1f14",
     "mid": "#14402a",
     "to": "#6a1620",
     "angle": 160,
     "accent": "#ffd56b",
     "accent2": "#ff6b6b",
-    "fx": "snow"
+    "fx": "snow",
+    "preset": "christmas"
   },
   "themeSchedule": [],
   "banners": []
