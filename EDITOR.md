@@ -12,6 +12,42 @@ It edits `content.json` in this repo and commits it to `main` through the GitHub
 ## What you can edit
 Homepage text, video rotation (paste YouTube links, drag to reorder, speed), creators, status board (green/yellow/red), changelog, disclaimer and EULA, footer links and emails, server address, Discord link, announcement banner.
 
+
+## Mirage Access Studio (design, pages and publishing)
+
+The admin is now a full website studio. It is organised into six groups.
+
+| Group | Areas |
+|---|---|
+| **Overview** | Dashboard: live site preview, publishing status, recently edited pages, scheduled content, active theme, recent uploads, component statistics, shortcuts |
+| **Design Studio** | Visual Editor, Homepage Builder, Page Builder, Components, Animations, Global Styling, Design Presets |
+| **Content** | Videos, Creators, Events, Announcements, Changelog, Applications, Support, Legal |
+| **Website** | Navigation, Footer, Banners, Server Status, SEO |
+| **Assets** | Media Library, Image Editor, Background Library |
+| **Publishing** | Live Preview, Scheduled Publishing, Version History, Backups |
+
+Shortcuts: **Ctrl/Cmd+K** quick actions, **Ctrl/Cmd+Z** undo, **Ctrl/Cmd+Shift+Z** redo, **Ctrl/Cmd+S** publish.
+
+### Visual Editor
+Edits the live site in a preview you can switch between desktop, tablet and phone. Click a section to edit it; double-click text to edit it in place; drag the handle to reorder; use the floating toolbar to move, duplicate, hide or delete. Hover between sections to add one.
+
+### How custom pages are published
+Each page made in the Page Builder is written to `<url>/index.html` (a real file, with its own title, description, canonical and sharing tags) when you publish, and listed in `sitemap.xml` between `mirage-studio` markers. Unpublishing or deleting a page removes its generated file. The admin keeps the list of files it generated in `content.json` (`generated`), so it never touches files it didn't create. Page URLs can't use names the site already uses (`admin`, `assets`, `forms`, `info`, `events`, `status`, `support`, `legal`, `updates`, `p`, `preview`, and so on).
+
+Publishing makes **one atomic commit** containing `content.json`, generated pages and the sitemap. If your token can't write multiple files, it falls back to the old single-file commit of `content.json` and tells you.
+
+### Drafts and scheduling
+Pages, sections, events, announcements and changelog entries can be Draft, Published, Archived, or scheduled with "Go live at" / "Hide after". Scheduled items are revealed by visitors' browsers when their time arrives. The data is still present in the public `content.json`, so don't put secrets in drafts or scheduled content. Live Preview lets you pretend it is a different date to check a schedule.
+
+### Files
+- `assets/mirage-studio.js` / `.css`: the public runtime (sections, components, animations, global design, navigation, footer, SEO). If `content.json` has none of the studio keys, it changes nothing.
+- `assets/page-template.html`: the template used for generated pages.
+- `preview/index.html`: preview shell for unpublished pages and components (`noindex`).
+- `admin/index.html`, `admin/admin.css`, `admin/studio.css`, `admin/js/*.js`: the admin.
+
+### Offline mode
+"Work offline (no token)" loads `content.json` from the site. **Download update** produces `mirage-publish.zip` with the changed files (and a list of files to delete). Unzip it into the repo and commit.
+
 ## Notes
 - If `content.json` can't load, the pages show the text already in the HTML, so the site never breaks.
 - "Work offline" + "Download JSON" lets you edit with no token; commit the downloaded file yourself.

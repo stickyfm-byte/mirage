@@ -51,3 +51,6 @@ Application submissions are sent to Discord by `submit-application.php`. The web
 5. Test with a sample application and confirm the embed arrives in the intended **private staff-only channel**. Application submissions contain personal information, so restrict access to authorised reviewers.
 
 The handler sends one Discord embed per submission, with the available form fields and timestamp. Discord delivery failures are logged server-side and shown to the applicant. Static-only hosting cannot run this PHP handler.
+
+## Mirage Access Studio
+`/admin/` is a visual website studio (drag-and-drop editor, page builder, component library, animations, global styling, media and image editor, scheduling, SEO and backups). See `EDITOR.md`. Public pages load `assets/mirage-studio.js` after `app.js`.
