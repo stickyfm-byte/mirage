@@ -173,6 +173,7 @@ function applyContent(c){
   document.querySelectorAll("[data-c]").forEach(n=>{
     const v=getPath(c,n.dataset.c);
     if(typeof v==="string" && v!=="") n.textContent=v;
+    if("optional" in n.dataset) n.hidden=v==="";      // cleared in the editor
   });
   document.querySelectorAll("[data-c-href]").forEach(n=>{
     const v=getPath(c,n.dataset.cHref);

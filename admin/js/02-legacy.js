@@ -116,6 +116,7 @@ homeText:()=>`
 videos:()=>`
 <div class="card"><h2>Video rotation</h2>
   <p class="hint">The first video is on the big screen, and the rest scroll underneath in this order. Paste links one per line. Drag a card to reorder it.</p>
+  ${F("Note beside the heading (clear it to hide it)","sections.videosNote",{area:1,rows:2})}
   ${S.videos.some(v=>!v.title)?`<p><button class="btn" id="vtitles">Fill in missing titles (${S.videos.filter(v=>!v.title).length})</button></p>`:""}
   <div class="vadd"><textarea id="vnew" placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…"></textarea><button class="btn primary" id="vaddBtn">Add</button></div>
   ${S.videos.length?`<div class="vgrid" id="vgrid">${S.videos.map(vcard).join("")}</div>`:`<div class="empty" style="margin-top:18px">No videos yet. The site shows its built-in list until you add some.</div>`}
