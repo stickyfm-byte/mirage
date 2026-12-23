@@ -260,7 +260,7 @@ function applyContent(c){
     };
     const names={contact:"General enquiries",applications:"Applications",staff:"Staff",support:"Support"};
     sc.textContent="";
-    sc.appendChild(card(c.site?.discordUrl||"https://discord.gg/mirageevents","chat","Discord","Chat with the community and staff",true));
+    sc.appendChild(card(c.site?.discordUrl||"https://discord.gg/SeGaqSqKss","chat","Discord","Chat with the community and staff",true));
     (c.footer?.emails||[]).filter(Boolean).forEach(m=>{
       const local=m.split("@")[0];
       sc.appendChild(card("mailto:"+m,"mail",names[local.toLowerCase()]||local.charAt(0).toUpperCase()+local.slice(1),m,false));
@@ -328,17 +328,25 @@ function renderStatus(){
   const scene=document.querySelector('canvas[data-scene="beacons"]'),levels=items.map(i=>i.level||"ok").join();
   if(scene&&scene.dataset.levels!==levels) scene.dataset.levels=levels;
 }
+// Asks two services, because one alone can be blocked by the server's host and wrongly report it as down.
+// Online if either gets through, offline only if both say so, otherwise an error ("couldn't check").
+async function checkServer(ip){
+  const ask=async url=>{const r=await fetch(url+encodeURIComponent(ip),{cache:"no-store",signal:AbortSignal.timeout(10000)});if(!r.ok) throw new Error("Status request failed");return r.json();};
+  const got=(await Promise.allSettled(["https://api.mcstatus.io/v2/status/java/","https://api.mcsrvstat.us/3/"].map(ask))).map(x=>x.value);
+  const up=got.find(d=>d&&d.online);
+  if(up) return up;
+  if(got.every(d=>d&&d.online===false)) return got[0];
+  throw new Error("Couldn't check");
+}
 async function serverStatus(){
   const state=document.getElementById("serverState");
   if(!state) return;                                 // homepage and status page
   const box=document.getElementById("playerBox"),dot=document.getElementById("liveDot");
   const show=(text,level)=>{if(state.textContent!==text) state.textContent=text;dot.className="live-dot "+level;box.hidden=level!=="on";renderStatus();};
   try{
-    const r=await fetch("https://api.mcsrvstat.us/3/"+encodeURIComponent(SERVER_IP),{cache:"no-store"});
-    if(!r.ok) throw new Error("Status request failed");
-    const d=await r.json();
+    const d=await checkServer(SERVER_IP);
     if(!d.online){SERVER={level:"bad",label:"Offline"};return show("Server offline","off");}
-    const on=Number(d.players?.online)||0,max=Number(d.players?.max)||0;
+    const on=Number(d.players?.online)||0,cap=Number(d.players?.max)||0,max=cap>500?0:cap;   // a limit like 10,000 is a placeholder, so leave it out
     document.getElementById("playerCount").textContent=on;
     document.getElementById("playerMax").textContent=max?"of "+max+" players online":on===1?"player online":"players online";
     const blocks=document.getElementById("playerBlocks"),lit=max?Math.min(20,Math.ceil(on/max*20)):0;

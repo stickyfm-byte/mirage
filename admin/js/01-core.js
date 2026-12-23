@@ -23,7 +23,7 @@ const uid=()=>"q"+Math.random().toString(36).slice(2,10);
 const CORE_DEFAULT=()=>[{key:"Minecraft Username",label:"Minecraft username",placeholder:"Your in-game name"},{key:"Email",label:"Email",placeholder:"you@example.com"},{key:"Discord",label:"Discord username",placeholder:"username"},{key:"Age",label:"Age",placeholder:"13 or older"}];
 function normalise(c){
   c=c||{};
-  c.site=Object.assign({serverIp:"mc.miragesmp.org",discordUrl:"https://discord.gg/mirageevents"},c.site);
+  c.site=Object.assign({serverIp:"mc.miragesmp.org",discordUrl:"https://discord.gg/SeGaqSqKss"},c.site);
   c.site.announcement=Object.assign({enabled:false,text:"",link:"",linkLabel:""},c.site.announcement);
   c.theme=Object.assign({preset:"default"},PRESETS.default,c.theme);delete c.theme.name;
   c.themeSchedule=Array.isArray(c.themeSchedule)?c.themeSchedule:[];

@@ -119,7 +119,7 @@ AFTER.footer=p=>{const c=p.querySelector('#ftCustom');if(c)c.onclick=()=>{S.foot
 /* ================= Server Status ================= */
 const _statusLegacy=VIEWS.status;
 VIEWS.status=()=>VIEWS.site()+`<div class="card"><h2>Live check</h2><p class="hint">What visitors see right now for <b>${esc(S.site.serverIp)}</b>.</p><div class="row"><button class="btn sm" id="ssCheck">Check now</button><span id="ssOut" class="hint"></span></div></div>`+_statusLegacy();
-AFTER.status=p=>{const b=p.querySelector('#ssCheck');if(b)b.onclick=async()=>{const o=p.querySelector('#ssOut');o.textContent='Checking…';try{const r=await fetch('https://api.mcsrvstat.us/3/'+encodeURIComponent(S.site.serverIp));const j=await r.json();o.textContent=j.online?`Online · ${j.players?j.players.online:0}/${j.players?j.players.max:'?'} players · ${j.version||''}`:'Offline or unreachable'}catch(e){o.textContent='Couldn\'t reach the status service'}}};
+AFTER.status=p=>{const b=p.querySelector('#ssCheck');if(b)b.onclick=async()=>{const o=p.querySelector('#ssOut');o.textContent='Checking…';try{const g=(await Promise.allSettled(['https://api.mcstatus.io/v2/status/java/','https://api.mcsrvstat.us/3/'].map(async u=>{const r=await fetch(u+encodeURIComponent(S.site.serverIp));if(!r.ok)throw 0;return r.json()}))).map(x=>x.value),j=g.find(x=>x&&x.online)||(g.every(Boolean)?g[0]:null);if(!j)throw 0;o.textContent=j.online?`Online · ${j.players?j.players.online:0}/${j.players?j.players.max:'?'} players · ${(j.version&&j.version.name_clean)||(typeof j.version==='string'?j.version:'')}`:'Offline or unreachable'}catch(e){o.textContent='Couldn\'t reach the status service'}}};
 
 /* ================= SEO ================= */
 function seoHealth(){

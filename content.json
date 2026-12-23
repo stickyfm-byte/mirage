@@ -1,7 +1,7 @@
 {
   "site": {
     "serverIp": "mc.miragesmp.org",
-    "discordUrl": "https://discord.gg/mirageevents",
+    "discordUrl": "https://discord.gg/SeGaqSqKss",
     "announcement": {
       "enabled": false,
       "text": "",
@@ -273,7 +273,7 @@
       },
       {
         "label": "Discord",
-        "url": "https://discord.gg/mirageevents"
+        "url": "https://discord.gg/SeGaqSqKss"
       },
       {
         "label": "ykni",
@@ -1208,7 +1208,7 @@
     "cta": {
       "show": true,
       "label": "Discord ↗",
-      "url": "https://discord.gg/mirageevents"
+      "url": "https://discord.gg/SeGaqSqKss"
     },
     "items": [
       {
