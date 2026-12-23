@@ -173,7 +173,7 @@ AFTER.backups=p=>{
   q("#bkDl").onclick=()=>download(new Blob([ser(S)],{type:"application/json"}),"mirage-backup-"+new Date().toISOString().slice(0,10)+".json");
   q("#bkZip").onclick=async()=>{try{const{files,deletes}=await buildFiles();download(makeZip(files),"mirage-site-bundle.zip");S.generated=JSON.parse(ORIG).generated||[]}catch(e){toast(e.message,true)}};
   q("#bkImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=normalise(JSON.parse(await f.text()));addSnapshot("Before loading a backup file");S=j;touch();toast("Backup loaded. Review it, then publish.");go("dash")}catch(x){toast("That file isn't valid.",true)}e.target.value=""};
-  q("#bkSnap").onclick=()=>{const n=prompt("Name this restore point","Manual restore point");if(n){addSnapshot(n);render(true)}};
+  q("#bkSnap").onclick=async()=>{const n=await askText("Name this restore point","Manual restore point");if(n){addSnapshot(n);render(true)}};
   p.querySelectorAll("[data-sr]").forEach(b=>b.onclick=async()=>{const s=snaps().find(x=>x.id===b.dataset.sr);if(!s||!await ask("Replace your current edits with this restore point?","Restore"))return;addSnapshot("Before restoring “"+s.name+"”");S=normalise(JSON.parse(s.data));touch();toast("Restored. Review it, then publish.");go("dash")});
   p.querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{store.set(SNAPKEY,JSON.stringify(snaps().filter(x=>x.id!==b.dataset.sd)));render(true)});
 };

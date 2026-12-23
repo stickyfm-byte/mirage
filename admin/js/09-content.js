@@ -8,11 +8,11 @@ const SCHED_F=base=>grid2(FD({k:"publishAt",t:"dt",l:"Go live at (optional)"},ba
 const COLL_CFG={
   events:{key:"events",path:"events.items",label:"event",plural:"Events",page:"/events/",sort:true,
     head:()=>grid2(FD({k:"title",l:"Page heading"},"events")+FD({k:"text",l:"Page intro"},"events")),
-    tpl:()=>normItem({section:"future",startsAt:"",endsAt:"",title:"New event",description:"",date:"",location:"",link:"",linkLabel:"",image:""}),
-    meta:e=>[(EVSEC.find(x=>x[0]===evSec(e))||[])[1],e.startsAt?fmtDate(e.startsAt):e.date].filter(Boolean).join(" · "),
+    tpl:()=>normItem({section:"future",startsAt:"",endsAt:"",cancelled:false,cancelNote:"",title:"New event",description:"",date:"",location:"",link:"",linkLabel:"",image:""}),
+    meta:e=>[e.cancelled&&"Cancelled",(EVSEC.find(x=>x[0]===evSec(e))||[])[1],e.startsAt?fmtDate(e.startsAt):e.date].filter(Boolean).join(" · "),
     filters:`<select data-cf="sec"><option value="all">All sections</option>${EVSEC.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select>`,
     pass:(e,st)=>st.sec==="all"||evSec(e)===st.sec,
-    fields:b=>`<p class="hint">Set a start time and the event moves from Future to Current to Previous by itself, with a countdown on the homepage. Without a finish time it counts as running for three hours.</p>`+grid2(FD({k:"title",l:"Event title"},b)+FD({k:"location",l:"Where"},b)+FD({k:"startsAt",t:"dt",l:"Starts (your local time)"},b)+FD({k:"endsAt",t:"dt",l:"Finishes (optional)"},b)+FD({k:"section",t:"select",l:"Shows under (only if no start time)",opts:EVSEC.map(([k,n])=>[k,n+" events"])},b)+FD({k:"date",l:"Date wording (only if no start time)",ph:"Sat 14 Dec, 8pm GMT"},b)+FD({k:"link",t:"url",l:"Link (optional)"},b)+FD({k:"linkLabel",l:"Button label"},b))+FD({k:"image",t:"image",l:"Image"},b)+FD({k:"description",t:"md",l:"Description"},b),
+    fields:b=>`<p class="hint">Set a start time and the event moves from Future to Current to Previous by itself, with a countdown on the homepage. Without a finish time it counts as running for three hours.</p>`+grid2(FD({k:"title",l:"Event title"},b)+FD({k:"location",l:"Where"},b)+FD({k:"startsAt",t:"dt",l:"Starts (your local time)"},b)+FD({k:"endsAt",t:"dt",l:"Finishes (optional)"},b)+FD({k:"section",t:"select",l:"Shows under (only if no start time)",opts:EVSEC.map(([k,n])=>[k,n+" events"])},b)+FD({k:"date",l:"Date wording (only if no start time)",ph:"Sat 14 Dec, 8pm GMT"},b)+FD({k:"link",t:"url",l:"Link (optional)"},b)+FD({k:"linkLabel",l:"Button label"},b))+(get(S,b).cancelled?FD({k:"cancelNote",l:"Message about the cancellation (optional)",ph:"e.g. We'll announce a new date soon."},b):"")+FD({k:"image",t:"image",l:"Image"},b)+FD({k:"description",t:"md",l:"Description"},b),
     bulkExtra:`<select data-bx="section"><option value="">Move to…</option>${EVSEC.map(([k,n])=>`<option value="${k}">${n} events</option>`).join("")}</select>`},
   announce:{key:"announce",path:"announcements.items",label:"announcement",plural:"Announcements",page:null,sort:true,
     head:()=>`<p class="hint" style="margin-top:0">Announcements appear wherever you place an <b>Announcements</b> component. Pinned ones stay on top.</p><div class="row tight"><button class="btn sm" id="annPage">Create an Announcements page</button></div>`,
@@ -42,14 +42,22 @@ function collView(cfg){
 }
 function collRow(cfg,st,it,i,canDrag){
   const s=stateOf(it),open=st.open.has(it.id),b=cfg.path+"."+i;
-  return `<div class="crow ${open?"open":""} ${s!=="live"?"muted":""}" data-i="${i}" data-id="${it.id}" ${canDrag?'draggable="true"':""}><div class="crowh">${st.bulk?`<input type="checkbox" class="cck" ${st.sel.has(it.id)?"checked":""} aria-label="Select">`:""}${canDrag?`<span class="grip" title="Drag to reorder">⠿</span>`:""}<button class="ctitle" data-a="open"><b>${esc(it.title||"Untitled")}</b><small>${esc(cfg.meta(it))}${it.publishAt&&s==="scheduled"?` · goes live ${esc(fmtDate(it.publishAt))}`:""}</small></button>${chip(s)}<button class="ibtn" data-a="prev" title="Preview on the site">👁</button><button class="ibtn" data-a="dup" title="Duplicate">⧉</button><button class="ibtn" data-a="arch" title="${it.status==="archived"?"Restore":"Archive"}">${it.status==="archived"?"↩":"▣"}</button><button class="ibtn bad" data-a="del" title="Delete">✕</button></div>
+  return `<div class="crow ${open?"open":""} ${s!=="live"?"muted":""}" data-i="${i}" data-id="${it.id}" ${canDrag?'draggable="true"':""}><div class="crowh">${st.bulk?`<input type="checkbox" class="cck" ${st.sel.has(it.id)?"checked":""} aria-label="Select">`:""}${canDrag?`<span class="grip" title="Drag to reorder">⠿</span>`:""}<button class="ctitle" data-a="open"><b>${esc(it.title||"Untitled")}</b><small>${esc(cfg.meta(it))}${it.publishAt&&s==="scheduled"?` · goes live ${esc(fmtDate(it.publishAt))}`:""}</small></button>${chip(s)}${cfg.key==="events"?`<button class="btn sm" data-a="cancel">${it.cancelled?"Undo cancel":"Cancel event"}</button>`:""}<button class="ibtn" data-a="prev" title="Preview on the site">👁</button><button class="ibtn" data-a="dup" title="Duplicate">⧉</button><button class="ibtn" data-a="arch" title="${it.status==="archived"?"Restore":"Archive"}">${it.status==="archived"?"↩":"▣"}</button><button class="ibtn bad" data-a="del" title="Delete">✕</button></div>
   ${open?`<div class="cbody">${grid2(FD({k:"status",t:"select",l:"Status",opts:STATUS_OPTS,after:"collRefreshChip"},b))}${SCHED_F(b)}<hr class="sep">${cfg.fields(b)}</div>`:""}</div>`;
 }
 function collRefreshChip(){}
+async function toggleCancelled(e,redraw){
+  if(e.cancelled){e.cancelled=false;touch();redraw();return toast("The event is back on. Publish to update the site. Check any banner about it too.")}
+  if(!await ask(`Cancel “${e.title||"Untitled"}”? It stays on the site, marked as cancelled, until its date has passed.`,"Cancel event",true))return;
+  e.cancelled=true;COLLS.events.open.add(e.id);touch();redraw();
+  const t=(e.title||"").trim().toLowerCase(),ads=t?S.banners.filter(b=>b.enabled&&!/cancel/i.test(b.text)&&((b.label||"")+" "+b.text).toLowerCase().includes(t)):[];
+  if(ads.length&&await ask("A banner on your site still invites people to this event. Change it to say the event is cancelled?","Change banner")){ads.forEach(b=>{if(!(b.label||"").trim())b.label=e.title;b.text="This event has been cancelled."});touch();redraw()}
+  toast("Marked as cancelled. Publish to update the site.");
+}
 function collMount(p,cfg){
   const st=COLLS[cfg.key],arr=()=>get(S,cfg.path);const redraw=()=>{const y=scrollY;render(true);scrollTo(0,y)};
   const q=s=>p.querySelector(s),qa=s=>p.querySelectorAll(s);
-  const add=()=>{const it=cfg.tpl();if(cfg.key==="events"&&st.sec!=="all")it.section=st.sec;arr().unshift(it);st.open.add(it.id);st.f="all";touch();redraw()};
+  const add=()=>{st.q="";const it=cfg.tpl();if(cfg.key==="events"&&st.sec!=="all")it.section=st.sec;arr().unshift(it);st.open.add(it.id);st.f="all";touch();redraw()};
   COLL[cfg.key]={add:()=>{add()}};
   qa("[data-cadd]").forEach(b=>b.onclick=add);
   const pv=q("[data-cpv]");if(pv)pv.onclick=()=>go("preview",{pvPath:cfg.page,pvDrafts:true});
@@ -71,6 +79,7 @@ function collMount(p,cfg){
     r.querySelector('[data-a=prev]').onclick=()=>{go("preview",{pvPath:cfg.page||"/",pvDrafts:true,pvNote:cfg.page?"":"Announcements appear wherever you add an Announcements component."})};
     r.querySelector('[data-a=dup]').onclick=()=>{const c=clone(it);c.id="i"+Math.random().toString(36).slice(2,9);c.title=(c.title||"")+" (copy)";c.status="draft";arr().splice(i+1,0,c);st.open.add(c.id);touch();redraw();toast("Duplicated as a draft")};
     r.querySelector('[data-a=arch]').onclick=()=>{it.status=it.status==="archived"?"published":"archived";touch();redraw()};
+    const cn=r.querySelector('[data-a=cancel]');if(cn)cn.onclick=()=>toggleCancelled(it,redraw);
     r.querySelector('[data-a=del]').onclick=async()=>{if(await ask(`Delete “${it.title||"Untitled"}”?`,"Delete",true)){arr().splice(i,1);st.open.delete(id);touch();redraw()}};
     const body=r.querySelector(".cbody");if(body){bindAll(body);wireWidgets(body);body.addEventListener("input",()=>{const t=r.querySelector(".ctitle b");if(t)t.textContent=it.title||"Untitled"});body.addEventListener("change",()=>{const c=r.querySelector(".chip");if(c){const s=stateOf(it);c.className="chip "+s;c.textContent=STATUS_LABEL_(s)}})}
     if(r.draggable){r.addEventListener("dragstart",e=>{r.classList.add("drag");e.dataTransfer.effectAllowed="move";collMount.d=i;try{e.dataTransfer.setData("text/plain","x")}catch(_){}});r.addEventListener("dragend",()=>{r.classList.remove("drag");qa(".over").forEach(x=>x.classList.remove("over"))});

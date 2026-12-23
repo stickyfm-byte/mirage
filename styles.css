@@ -924,3 +924,11 @@ p+.fact-list{margin-top:34px}
   .status-summary{flex-wrap:wrap}
   .status-summary span.when{margin-left:0;flex-basis:100%}
 }
+
+/* cancelled events */
+.ev-cancelled{display:inline-block;margin:0 0 12px;padding:5px 12px;font-size:15px;font-weight:700;color:#2a0606;background:#ff8f8f}
+.is-cancelled :is(h3,.ev-date),.is-cancelled #neWhen{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+.ev-card.blocky.is-cancelled{background:linear-gradient(100deg,#ff8f8f,rgba(255,143,143,.25))}
+.is-cancelled .ev-day b,.next-event.is-cancelled h2{color:#ff8f8f}
+.ev-note,.next-event #neNote{margin:12px 0 0;font-size:16px;color:#fff}
+@media(min-width:1001px){.next-event:has(.ne-clock[hidden]){grid-template-columns:minmax(0,1fr) auto}}

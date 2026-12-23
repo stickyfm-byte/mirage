@@ -86,7 +86,7 @@ function eventTimes(i){
 // date like "23 December 2026" still moves to Previous once that day is over.
 function eventSection(i){
   const t=eventTimes(i),now=nowMs();
-  if(t) return now<t.start?"future":now<t.end?"current":"previous";
+  if(t) return now<t.start||(i.cancelled&&now<t.end)?"future":now<t.end?"current":"previous";
   if(/^\s*\d{1,2} [a-z]+,? 20\d\d\s*$/i.test(i.date||"")&&now>Date.parse(i.date)+864e5) return "previous";
   return i.section;
 }
@@ -120,16 +120,18 @@ function renderEvents(ev){
 }
 function eventCard(i,key){
   const MS=window.MirageStudio,t=eventTimes(i),body=el("div",{class:"ev-body"});
+  if(i.cancelled) body.appendChild(el("p",{class:"ev-cancelled",text:"Cancelled"}));
   body.appendChild(el("h3",{text:i.title}));
   const meta=[eventWhen(i),i.location].filter(Boolean).join(", ");
   if(meta) body.appendChild(el("p",{class:"ev-date",text:meta}));
+  if(i.cancelled&&i.cancelNote) body.appendChild(el("p",{class:"ev-note",text:i.cancelNote}));
   if(i.image) body.appendChild(el("img",{class:"mi-card-img",src:safeUrl(i.image),alt:"",loading:"lazy"}));
   if(i.description){
     if(MS){const d=el("div",{class:"ev-desc mi-prose"});d.innerHTML=MS.md(i.description);body.appendChild(d);}
     else body.appendChild(el("p",{class:"ev-desc",text:i.description}));
   }
   const acts=el("div",{class:"ev-actions"});
-  if(t&&key!=="previous") acts.appendChild(calendarMenu(i));
+  if(t&&key!=="previous"&&!i.cancelled) acts.appendChild(calendarMenu(i));
   if(i.link) acts.appendChild(el("a",{class:"button secondary",href:safeUrl(i.link),target:"_blank",rel:"noopener",text:i.linkLabel||"More info ↗"}));
   if(acts.children.length) body.appendChild(acts);
   const inner=el("div",{class:"ev-in"},[body]);
@@ -137,7 +139,7 @@ function eventCard(i,key){
     const d=new Date(t.start),part=o=>d.toLocaleDateString("en-GB",o);
     inner.prepend(el("div",{class:"ev-day","aria-hidden":"true"},[el("span",{text:part({weekday:"short"})}),el("b",{text:part({day:"numeric"})}),el("span",{text:part({month:"short"})})]));
   }
-  return el("article",{class:"ev-card"+(key==="previous"?"":" blocky")},[inner]);
+  return el("article",{class:"ev-card"+(key==="previous"?"":" blocky")+(i.cancelled?" is-cancelled":"")},[inner]);
 }
 
 // ---------------------------------------------------------------------------
@@ -396,18 +398,20 @@ function renderNextEvent(ev){
   const box=document.getElementById("nextEvent");
   if(!box) return;
   clearInterval(clockTimer);
-  const by=key=>liveEvents(ev).filter(i=>eventSection(i)===key).sort((a,b)=>(eventTimes(a)?.start??Infinity)-(eventTimes(b)?.start??Infinity))[0];
-  const running=by("current"),e=running||by("future");
+  const by=(key,off)=>liveEvents(ev).filter(i=>eventSection(i)===key&&!!i.cancelled===!!off).sort((a,b)=>(eventTimes(a)?.start??Infinity)-(eventTimes(b)?.start??Infinity))[0];
+  const running=by("current"),e=running||by("future")||by("future",true);   // a cancelled event only shows if nothing else is planned
   box.hidden=!e;
   if(!e) return;
-  box.classList.toggle("is-live",!!running);
-  document.getElementById("neSoon").hidden=!!running;document.getElementById("neNow").hidden=!running;
+  box.classList.toggle("is-live",!!running);box.classList.toggle("is-cancelled",!!e.cancelled);
+  document.getElementById("neOff").hidden=!e.cancelled;
+  document.getElementById("neSoon").hidden=!!running||!!e.cancelled;document.getElementById("neNow").hidden=!running;
   document.getElementById("neTitle").textContent=e.title;
   document.getElementById("neWhen").textContent=[eventWhen(e),e.location].filter(Boolean).join(", ");
+  const note=document.getElementById("neNote");note.textContent=e.cancelled&&e.cancelNote||"";note.hidden=!note.textContent;
   const clock=document.getElementById("neClock"),t=eventTimes(e);
   const cal=document.getElementById("neCal");
-  cal.replaceChildren(...(t&&!running?[calendarMenu(e)]:[]));
-  clock.hidden=!!running||!t;
+  cal.replaceChildren(...(t&&!running&&!e.cancelled?[calendarMenu(e)]:[]));
+  clock.hidden=!!running||!t||!!e.cancelled;
   if(clock.hidden) return;
   const tick=()=>{
     const left=Math.max(0,Math.floor((t.start-nowMs())/1000));

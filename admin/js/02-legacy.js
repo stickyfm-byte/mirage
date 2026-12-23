@@ -278,17 +278,17 @@ forms(p){
   p.querySelectorAll("[data-rmv]").forEach(b=>b.addEventListener("click",()=>{
     const i=APP.role,j=i+ +b.dataset.rmv,a=S.forms.roles;if(j<0||j>=a.length)return;
     [a[i],a[j]]=[a[j],a[i]];APP.role=j;touch();render(true)}));
-  p.querySelectorAll("[data-rdel]").forEach(b=>b.addEventListener("click",()=>{
-    const r=S.forms.roles[+b.dataset.rdel];if(!confirm(`Delete the "${r.name||"unnamed"}" role and all its questions?`))return;
+  p.querySelectorAll("[data-rdel]").forEach(b=>b.addEventListener("click",async()=>{
+    const r=S.forms.roles[+b.dataset.rdel];if(!await ask(`Delete the "${r.name||"unnamed"}" role and all its questions?`,"Delete",true))return;
     S.forms.roles.splice(+b.dataset.rdel,1);APP.role=Math.max(0,APP.role-1);touch();render()}));
   p.querySelectorAll(".qhead").forEach(h=>h.addEventListener("click",e=>{
     if(e.target.closest("[data-qa]"))return;
     const [ri,qi]=h.dataset.qt.split(".").map(Number),id=S.forms.roles[ri].questions[qi].id;
     APP.open.has(id)?APP.open.delete(id):APP.open.add(id);render(true)}));
-  p.querySelectorAll("[data-qa]").forEach(b=>b.addEventListener("click",e=>{
+  p.querySelectorAll("[data-qa]").forEach(b=>b.addEventListener("click",async e=>{
     e.stopPropagation();
     const [ri,qi]=b.dataset.qi.split(".").map(Number),qs=S.forms.roles[ri].questions,a=b.dataset.qa;
-    if(a==="del"){if(!confirm("Delete this question?"))return;qs.splice(qi,1)}
+    if(a==="del"){if(!await ask("Delete this question?","Delete",true))return;qs.splice(qi,1)}
     if(a==="dup"){const c={...JSON.parse(JSON.stringify(qs[qi])),id:uid()};c.label+=" (copy)";qs.splice(qi+1,0,c);APP.open.add(c.id)}
     if(a==="up"&&qi>0)[qs[qi-1],qs[qi]]=[qs[qi],qs[qi-1]];
     if(a==="down"&&qi<qs.length-1)[qs[qi+1],qs[qi]]=[qs[qi],qs[qi+1]];
@@ -357,7 +357,7 @@ AFTER.alerts=p=>{
     const i=+it.dataset.i,B=()=>S.banners[i],upd=()=>{it.querySelector("[data-prev]").innerHTML=bnPrev(B())};
     it.querySelectorAll("[data-b]").forEach(f=>{const go=()=>{const k=f.dataset.b;B()[k]=f.type==="checkbox"?f.checked:f.dataset.dt?fromLocal(f.value):f.value;upd();touch()};f.addEventListener("input",go);f.addEventListener("change",go)});
     it.querySelectorAll("[data-sw]").forEach(s=>s.addEventListener("click",()=>{B().color=s.dataset.sw;it.querySelector('[data-b="color"]').value=s.dataset.sw;upd();touch()}));
-    it.querySelectorAll("[data-act]").forEach(x=>x.addEventListener("click",()=>{const a=x.dataset.act,L=S.banners;if(a==="del"){if(!confirm("Delete this banner?"))return;L.splice(i,1)}else{const j=a==="up"?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}touch();render(true)}));
+    it.querySelectorAll("[data-act]").forEach(x=>x.addEventListener("click",async()=>{const a=x.dataset.act,L=S.banners;if(a==="del"){if(!await ask("Delete this banner?","Delete",true))return;L.splice(i,1)}else{const j=a==="up"?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}touch();render(true)}));
   });
 };
 

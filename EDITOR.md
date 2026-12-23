@@ -59,6 +59,8 @@ Pages, sections, events, announcements and changelog entries can be Draft, Publi
 ## Events by date
 Give an event a start time and it moves from Future to Current to Previous by itself, on every page that is open. Without a finish time it counts as running for three hours. The homepage shows a countdown to the next one, or "Happening now", and hides the strip when nothing is planned. Events without a start time stay where "Shows under" puts them, except that a plain date such as "23 December 2026" moves to Previous once the day is over.
 
+**Cancelling an event:** press "Cancel event" on its row. It stays on the site marked as cancelled until its date has passed, the countdown and calendar button go away, and the editor offers to change any banner that still advertises it. "Undo cancel" brings it back. Use Delete to remove it completely.
+
 ## Homepage
 The scenes at the top of the homepage, About, Events, Updates and Status are drawn by `assets/scene.js` in the current theme's colours. "Next event" and "Open roles" are built-in sections, so you can move, rename or hide them like the others.
 

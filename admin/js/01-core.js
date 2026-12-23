@@ -28,7 +28,7 @@ function normalise(c){
   c.theme=Object.assign({preset:"default"},PRESETS.default,c.theme);delete c.theme.name;
   c.themeSchedule=Array.isArray(c.themeSchedule)?c.themeSchedule:[];
   c.events=Object.assign({title:"Events",text:"",items:[]},c.events);
-  c.events.items=(Array.isArray(c.events.items)?c.events.items:[]).map(e=>Object.assign({id:"e"+Math.random().toString(36).slice(2,9),section:"future",startsAt:"",endsAt:"",title:"",description:"",date:"",location:"",link:"",linkLabel:""},e));
+  c.events.items=(Array.isArray(c.events.items)?c.events.items:[]).map(e=>Object.assign({id:"e"+Math.random().toString(36).slice(2,9),section:"future",startsAt:"",endsAt:"",cancelled:false,cancelNote:"",title:"",description:"",date:"",location:"",link:"",linkLabel:""},e));
   c.banners=(Array.isArray(c.banners)?c.banners:[]).map(b=>Object.assign({id:uid(),enabled:true,label:"",text:"",color:"#0b70a6",link:"",linkLabel:"",dismissible:true,start:"",end:""},b));
   if(!c.banners.length&&c.site.announcement.enabled&&c.site.announcement.text){c.banners.push({id:uid(),enabled:true,label:"",text:c.site.announcement.text,color:"#0b70a6",link:c.site.announcement.link||"",linkLabel:c.site.announcement.linkLabel||"",dismissible:false,start:"",end:""});c.site.announcement.enabled=false}
   c.hero=Object.assign({tag:"",titleLine1:"",titleLine2:"",text:"",buttonLabel:""},c.hero);
@@ -121,9 +121,9 @@ function listHTML(path,fn,label){
     ${fn(it,i,path+"."+i)}</div>`).join("");
 }
 function wireLists(root){
-  root.querySelectorAll(".item[data-list] [data-act]").forEach(b=>b.addEventListener("click",()=>{
+  root.querySelectorAll(".item[data-list] [data-act]").forEach(b=>b.addEventListener("click",async()=>{
     const it=b.closest(".item"),path=it.dataset.list,i=+it.dataset.i,arr=get(S,path);
-    if(b.dataset.act==="del"){if(!confirm("Remove this item?"))return;arr.splice(i,1)}
+    if(b.dataset.act==="del"){if(!await ask("Remove this item?","Remove",true))return;arr.splice(i,1)}
     if(b.dataset.act==="up"&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
     if(b.dataset.act==="down"&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
     touch();render(true);

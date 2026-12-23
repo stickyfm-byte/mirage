@@ -156,7 +156,13 @@ function modal(o){
   const first=body.querySelector("input,textarea,select");if(first&&!o.noFocus)first.focus();
   return api;
 }
-function ask(msg,okLabel,danger){return new Promise(res=>{const m=modal({title:"Please confirm",html:`<p class="hint" style="margin:0">${esc(msg)}</p>`,buttons:[{label:"Cancel",fn:a=>{a.close();res(false)}},{label:okLabel||"Confirm",cls:danger?"danger":"primary",fn:a=>{a.close();res(true)}}],onClose:()=>res(false),noFocus:true})})}
+function ask(msg,okLabel,danger){return new Promise(res=>{const m=modal({title:"Please confirm",html:`<p class="hint" style="margin:0">${esc(msg)}</p>`,buttons:[{label:"Cancel",fn:a=>a.close()},{label:okLabel||"Confirm",cls:danger?"danger":"primary",fn:a=>{res(true);a.close()}}],onClose:()=>res(false),noFocus:true})})}
+// Asks for a short text in the editor's own window. Resolves to null when cancelled.
+function askText(title,value){return new Promise(res=>{
+  const ok=a=>{res(a.body.querySelector("input").value);a.close()};
+  modal({title,html:`<label class="f"><span>${esc(title)}</span><input type="text" value="${esc(value||"")}"></label>`,buttons:[{label:"Cancel",fn:a=>a.close()},{label:"OK",cls:"primary",fn:ok}],onClose:()=>res(null),
+    onMount:a=>{const i=a.body.querySelector("input");i.select();i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ok(a)}})}});
+})}
 
 /* ---------------- media helpers ---------------- */
 const MEDIA={list:null,loading:null};

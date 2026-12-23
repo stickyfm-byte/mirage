@@ -82,7 +82,7 @@ WIDGETS.md=(el,path,sp)=>{
         else if(k==="h3"||k==="h4")document.execCommand("formatBlock",false,document.queryCommandValue("formatBlock")===k?"p":k);
         else if(k==="ul")document.execCommand("insertUnorderedList");else if(k==="ol")document.execCommand("insertOrderedList");
         else if(k==="quote")document.execCommand("formatBlock",false,"blockquote");
-        else if(k==="link"){const u=prompt("Link address (https://…)");if(u)document.execCommand("createLink",false,u)}
+        else if(k==="link"){const s=getSelection(),r=s.rangeCount?s.getRangeAt(0).cloneRange():null;askText("Link address (https://…)").then(u=>{if(!u||!r)return;s.removeAllRanges();s.addRange(r);document.execCommand("createLink",false,u)})}
         else if(k==="clear"){document.execCommand("removeFormat");document.execCommand("formatBlock",false,"p")}
         push(htmlToMd(ed))}));
     }else{
@@ -192,7 +192,7 @@ WIDGETS.bg=(el,path,sp)=>{
     el.querySelectorAll("[data-bind]").forEach(i=>{if(i.type==="checkbox")i.addEventListener("change",()=>{draw();changed(el,sp)})});
     const pv=el.querySelector("[data-pickvid]");if(pv)pv.onclick=()=>pickMedia(p=>{set(S,path+".video",p);draw();changed(el,sp)},{kind:"video"});
     el.querySelector("[data-lib]").onchange=e=>{const x=bgLibrary().find(y=>y.id===e.target.value);if(x){set(S,path,clone(x.bg));draw();changed(el,sp);toast("Applied “"+x.name+"”")}};
-    const sv=el.querySelector("[data-save]");if(sv)sv.onclick=()=>{const n=prompt("Name for this background");if(!n)return;S.backgrounds.push({id:sid(),name:n,bg:clone(val(path))});touch();draw();toast("Saved to the Background Library")};
+    const sv=el.querySelector("[data-save]");if(sv)sv.onclick=async()=>{const n=await askText("Name for this background");if(!n)return;S.backgrounds.push({id:sid(),name:n,bg:clone(val(path))});touch();draw();toast("Saved to the Background Library")};
   };
   draw();
 };

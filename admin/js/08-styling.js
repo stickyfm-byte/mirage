@@ -68,16 +68,16 @@ VIEWS.presets=()=>{
 };
 AFTER.presets=p=>{
   const find=id=>allDesignPresets().find(x=>x.id===id);
-  p.querySelector("#dpSave").onclick=()=>{const n=prompt("Name this design");if(!n)return;S.presets.design.push({id:sid(),name:n,desc:"Saved "+new Date().toLocaleDateString("en-GB"),data:{design:clone(S.design),theme:clone(S.theme)}});touch();render(true);toast("Saved")};
+  p.querySelector("#dpSave").onclick=async()=>{const n=await askText("Name this design");if(!n)return;S.presets.design.push({id:sid(),name:n,desc:"Saved "+new Date().toLocaleDateString("en-GB"),data:{design:clone(S.design),theme:clone(S.theme)}});touch();render(true);toast("Saved")};
   p.querySelector("#dpImport").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".json";i.onchange=async()=>{try{const j=JSON.parse(await i.files[0].text());if(!j.data||!j.data.design)throw 0;S.presets.design.push({id:sid(),name:j.name||"Imported",desc:"Imported",data:j.data});touch();render(true)}catch(e){toast("That isn't a Mirage design preset.",true)}};i.click()};
   p.querySelectorAll(".dpreset").forEach(c=>{const id=c.dataset.id;
     c.querySelector('[data-pa=apply]').onclick=()=>applyDesignPreset(find(id));
-    const r=c.querySelector('[data-pa=ren]');if(r)r.onclick=()=>{const x=S.presets.design.find(y=>y.id===id),n=prompt("New name",x.name);if(n){x.name=n;touch();render(true)}};
+    const r=c.querySelector('[data-pa=ren]');if(r)r.onclick=async()=>{const x=S.presets.design.find(y=>y.id===id),n=await askText("New name",x.name);if(n){x.name=n;touch();render(true)}};
     const e=c.querySelector('[data-pa=exp]');if(e)e.onclick=()=>{const x=S.presets.design.find(y=>y.id===id);download(new Blob([JSON.stringify(x,null,2)],{type:"application/json"}),"mirage-design-"+slugify(x.name)+".json")};
     const d=c.querySelector('[data-pa=del]');if(d)d.onclick=async()=>{if(await ask("Delete this preset?","Delete",true)){S.presets.design=S.presets.design.filter(y=>y.id!==id);touch();render(true)}}});
   p.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>{S.presets.section=S.presets.section.filter(x=>x.id!==b.dataset.sdel);touch();render(true)});
   p.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=async()=>{if(await ask("Delete this saved component?","Delete",true)){S.components=S.components.filter(x=>x.id!==b.dataset.cdel);touch();render(true)}});
-  p.querySelectorAll("[data-cren]").forEach(b=>b.onclick=()=>{const x=S.components.find(y=>y.id===b.dataset.cren),n=prompt("New name",x.name);if(n){x.name=n;touch();render(true)}});
+  p.querySelectorAll("[data-cren]").forEach(b=>b.onclick=async()=>{const x=S.components.find(y=>y.id===b.dataset.cren),n=await askText("New name",x.name);if(n){x.name=n;touch();render(true)}});
 };
 
 /* ---------- Animations Studio ---------- */
@@ -105,7 +105,7 @@ AFTER.animations=p=>{
   const play=()=>{const spec=(ms.ANIMS[SUBTAB.anSel]||{}).spec||(S.animations.custom.find(a=>a.id===SUBTAB.anSel)||{}).spec||{};const st=q("#anStage");const hs=[q(".d1"),q(".d2")];hs.forEach((e,i)=>playAnim(e,Object.assign({},spec,{delay:(spec.delay||0)+i*150,hover:"none"})));[...st.querySelectorAll(".demo-cards .c")].forEach((e,i)=>playAnim(e,Object.assign({},spec,{delay:(spec.delay||0)+300+i*(spec.stagger??80)})))};
   q("#anPlay").onclick=play;setTimeout(play,120);
   p.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>{SUBTAB.anSel=b.dataset.an;render(true)});
-  q("#anNew").onclick=()=>{const n=prompt("Name your animation");if(!n)return;const id="c-"+sid();S.animations.custom.push({id,name:n,spec:{effect:"up",duration:700,distance:24,ease:"smooth"}});SUBTAB.anSel=id;touch();render()};
+  q("#anNew").onclick=async()=>{const n=await askText("Name your animation");if(!n)return;const id="c-"+sid();S.animations.custom.push({id,name:n,spec:{effect:"up",duration:700,distance:24,ease:"smooth"}});SUBTAB.anSel=id;touch();render()};
   const dup=q("#anDup");if(dup)dup.onclick=()=>{const src=ms.ANIMS[SUBTAB.anSel];const id="c-"+sid();S.animations.custom.push({id,name:src.label+" (custom)",spec:clone(src.spec)});SUBTAB.anSel=id;touch();render()};
   const dl=q("#anDel");if(dl)dl.onclick=async()=>{if(!await ask("Delete this preset? Sections using it will lose that animation.","Delete",true))return;S.animations.custom=S.animations.custom.filter(a=>a.id!==SUBTAB.anSel);SUBTAB.anSel="fade-up";touch();render()};
   const scope=w=>{const l=[];if(w!=="pages")l.push(...S.home.sections);if(w!=="home")S.pages.forEach(pg=>l.push(...pg.sections));return l};
@@ -122,7 +122,7 @@ VIEWS.bglib=()=>{
 AFTER.bglib=p=>{
   const get_=id=>bgLibrary().find(x=>x.id===id);
   const editor=(item)=>{const idx=S.backgrounds.findIndex(x=>x.id===item.id);modal({title:"Edit background",wide:true,html:`<label class="f"><span>Name</span><input type="text" data-bind="backgrounds.${idx}.name"></label><div data-w="bg" data-path="backgrounds.${idx}.bg" data-spec='{}'></div>`,buttons:[{label:"Done",cls:"primary",fn:a=>{a.close();render(true)}}],onClose:()=>render(true)})};
-  p.querySelector("#bgNew").onclick=()=>{const n=prompt("Name this background");if(!n)return;const it={id:sid(),name:n,bg:{type:"gradient",grad:GRAD_DEF()}};S.backgrounds.push(it);touch();editor(it)};
+  p.querySelector("#bgNew").onclick=async()=>{const n=await askText("Name this background");if(!n)return;const it={id:sid(),name:n,bg:{type:"gradient",grad:GRAD_DEF()}};S.backgrounds.push(it);touch();editor(it)};
   p.querySelectorAll(".bgtile").forEach(t=>{const id=t.dataset.id;
     t.querySelector('[data-b=use]').onclick=()=>{
       const secs=S.home.sections.map(s=>[s.id,s.name||s.type]);
