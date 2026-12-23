@@ -32,7 +32,7 @@ function themeCSS(t){
   return `:root{--cyan:${t.accent};--sand:${b2};--accent:${A};${t.preset==="default"?"":`--surface:${shade(t.from,28)};--surface2:${shade(mid,48)};--well:${shade(t.from,16)}`}}body{background:${t.from}}
 .gradient-bg{background:linear-gradient(${(+t.angle||180)%360}deg,${t.from},${mid},${to})!important}
 .gradient-bg:before{background:radial-gradient(40% 35% at 22% 30%,rgba(${A},.18),transparent 72%),radial-gradient(38% 34% at 78% 24%,rgba(${B},.14),transparent 72%),radial-gradient(60% 28% at 50% 104%,rgba(${B},.2),transparent 75%)!important}
-.button.primary,.topbar .discord{background:rgba(${A},.14)!important;border-color:rgba(${A},.6)!important}
+.button.primary,.topbar .discord{background:linear-gradient(rgba(${A},.17),rgba(${A},.17)),rgb(var(--surface))!important;border-color:rgba(${A},.6)!important}
 .button.primary:hover,.topbar .discord:hover{background:${t.accent}!important}
 .topbar nav a.active,.topbar nav a[aria-current="page"]{background:rgba(${A},.13)!important}`;
 }

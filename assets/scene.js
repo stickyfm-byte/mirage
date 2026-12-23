@@ -11,7 +11,7 @@
   function scene(canvas){
     var ctx=canvas.getContext("2d"),host=canvas.parentNode,kind=canvas.dataset.scene;
     var land=document.createElement("canvas"),g=land.getContext("2d");
-    var cols=0,top=0,rows=0,sky=0,wide=true,specks=[],windows=[],live=[],css={violet:"154,139,255"},visible=true,last=0,raf=0;
+    var cols=0,top=0,rows=0,sky=0,wide=true,textEdge=0,textRows=0,specks=[],windows=[],live=[],css={violet:"154,139,255"},visible=true,last=0,raf=0;
 
     // Repeatable randomness, so every visit shows the same place.
     var seed=7,rnd=function(){seed=(seed*16807)%2147483647;return seed/2147483647};
@@ -20,14 +20,19 @@
     var on=function(c,x,y,w,h,colour){c.fillStyle=colour;c.fillRect(Math.round(x),top-Math.round(y+h),Math.round(w),Math.round(h))};
     var box=function(x,y,w,h,c){on(g,x,y,w,h,c)};
 
+    // Nothing may stand behind the words: left of textEdge the land stays under textRows.
+    function cap(x){return x<textEdge?textRows:1e4}
     function ridge(height,step,colour,shape){
       var h=height*.6;
       for(var x=0;x<cols;x+=step){
         h+=(rnd()-.5)*height*.32;h=Math.max(height*.25,Math.min(height,h));
-        box(x,0,step,Math.max(2,Math.round(h*shape(x/cols)/2)*2),colour);
+        box(x,0,step,Math.min(cap(x),Math.max(2,Math.round(h*shape(x/cols)/2)*2)),colour);
       }
     }
-    function pine(x,y,s,c){box(x,y,1,2,c);for(var i=0;i<s;i++)box(x-(s-i),y+2+i*2,(s-i)*2+1,2,c);box(x,y+2+s*2,1,2,c)}
+    function pine(x,y,s,c){
+      while(s>1&&y+s*2+5>cap(x-s))s--;
+      if(y+s*2+5>cap(x-s))return;
+      box(x,y,1,2,c);for(var i=0;i<s;i++)box(x-(s-i),y+2+i*2,(s-i)*2+1,2,c);box(x,y+2+s*2,1,2,c)}
     // Christmas tree, with baubles and a star
     function fir(x,s){
       pine(x,3,s,ink("surface",1));
@@ -87,6 +92,7 @@
       });
     }
     function tent(cx,w,h){
+      if(cap(cx-w/2-3)<1e4)return;
       var c=ink("surface",1);
       box(cx-w/2,3,w,h*.45,c);
       for(var i=0;i<w;i+=6)box(cx-w/2+i,3,3,h*.45,ink("sand",.42));
@@ -103,7 +109,7 @@
       home:function(cx,s){sun(cx+(wide?18:10)*s,58*s,40*s);ground(shape);castle(Math.round(cx),s)},
       kingdoms:function(cx,s){
         sun(cx-34*s,62*s,34*s);ridge(46*s,5,ink("surface2",.5),shape);
-        if(wide)castle(Math.round(cols*.52),s*.42,"far");
+        if(wide)castle(Math.round(Math.max(cols*.52,textEdge+22*s)),s*.42,"far");
         castle(Math.round(cols*(wide?.925:.86)),s*.5,"far");
         ridge(20,4,ink("surface",.6),shape);ridge(8,3,ink("surface",.85),function(){return 1});
         castle(Math.round(cx),s*.94);
@@ -139,7 +145,7 @@
       },
       beacons:function(){
         ground(shape);
-        var levels=(canvas.dataset.levels||"unknown").split(","),n=levels.length,from=wide?.5:.12,to=wide?.93:.88;
+        var levels=(canvas.dataset.levels||"unknown").split(","),n=levels.length,from=wide?Math.max(.5,(textEdge+8)/cols):.12,to=wide?.93:.88;
         live=levels.map(function(level,i){
           var x=Math.round(cols*(n>1?from+(to-from)*i/(n-1):(from+to)/2)),h=wide?Math.round(top*(i%2?.36:.5)):Math.max(14,Math.round(sky*(i%2?.45:.62))-10),w=wide?11:9,c=ink("surface",1);
           box(x-w,0,w*2+1,4,c);tower(x-(w-1)/2,w,h,"flat",4);
@@ -161,16 +167,24 @@
       wide=W>900;
       var cell=wide?Math.max(4,Math.round(W/300)):3,panel=kind==="home"&&host.querySelector(".server-panel"),copy=host.querySelector(".hero-copy,article"),room=H;
       var horizon=panel?panel.offsetTop-(wide?72:46):kind==="worlds"?H*.5:H-(wide?92:56);
-      if(!wide&&copy)room=horizon-copy.offsetTop-copy.offsetHeight-10;            // on phones the scene sits under the text
+      var words=copy?horizon-copy.offsetTop-copy.offsetHeight-10:H,after=host.querySelector(".after");
+      if(after)words=Math.min(words,after.offsetTop+parseFloat(getComputedStyle(after).paddingTop)-horizon-10);   // the reflection has words too
+      if(!wide)room=words;                                                        // on phones the scene sits under the text
       cols=Math.ceil(W/cell);top=Math.max(20,Math.round(horizon/cell));rows=Math.ceil(H/cell);
       sky=Math.min(top,Math.round(room/cell));                                     // rows free above the horizon
       canvas.width=land.width=cols;canvas.height=rows;land.height=top;
       seed=7;windows=[];live=[];
+      textEdge=wide&&copy?Math.ceil(((W-host.clientWidth)/2+copy.offsetLeft+copy.offsetWidth+20)/cell):0;
+      textRows=Math.max(2,Math.floor(words/cell));
       var cx=cols*(kind==="worlds"?(wide?.7:.5):wide?.755:.5),size=wide?Math.min(1.12,(top-(kind==="worlds"?4:14))/118):Math.min(.85,cols/150,room/cell/114,(top-4)/114);
+      if(wide){                                                                   // fit the building beside the words
+        var half=kind==="arena"?66:50;
+        size=Math.min(size,(cols-textEdge)/(half*2));cx=Math.max(cx,textEdge+half*size);
+      }
       draw[kind](cx,size);
       if(css.fx==="snow")settle();
       if(css.fx==="embers")bats(cx,size);
-      specks=[];for(var i=0;i<26;i++)specks.push([(wide?.4+.6*rnd():rnd())*cols,rnd(),.4+rnd()*.8,rnd()*6]);
+      specks=[];for(var i=0;i<26;i++)specks.push([textEdge+rnd()*(cols-textEdge),rnd(),.4+rnd()*.8,rnd()*6]);
     }
 
     var action={
@@ -225,8 +239,8 @@
       ctx.fillStyle=line;ctx.fillRect(0,top,cols,1);
       specks.forEach(function(p){
         var life=(p[1]+t*.035*p[2])%1,x=Math.round(p[0]+Math.sin(t*.6+p[3])*3),glow=.75*Math.sin(life*Math.PI);
-        on(ctx,x,life*top*.75,1,1,ink("accent",glow));
-        if(worlds){ctx.fillStyle="rgba(214,205,255,"+glow+")";ctx.fillRect(cols-x,top+Math.round((1-life)*depth*.9),1,2)}
+        on(ctx,x,life*(wide?top*.75:sky),1,1,ink("accent",glow));
+        if(worlds){ctx.fillStyle="rgba(214,205,255,"+glow+")";ctx.fillRect(x,top+Math.round((1-life)*(wide?depth*.9:sky)),1,2)}
       });
     }
     function frame(now){
