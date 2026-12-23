@@ -11,9 +11,9 @@ const chip=st=>`<span class="chip ${st}">${STATE_LABEL[st]||st}</span>`;
 
 /* ---------------- data model ---------------- */
 const BUILTIN_SECTIONS=[["hero","Hero","hero"],["event","Next event","event"],["videos","Videos","videos"],["join","Open roles","join"],["creators","Creators","creators"],["status","System status","status"],["info","Disclaimer & EULA","info"]];
-const DEFAULT_NAV=()=>[["Home","/"],["About","/info/"],["Events","/events/"],["Forms","/forms/"],["Status","/status/"],["Updates","/updates/"],["Support","/support/"],["Legal","/legal/"]].map(([label,url])=>({id:sid(),label,url,visible:true,newTab:false}));
-const DEFAULT_FOOTER_LINKS=()=>[["Home","/"],["About","/info/"],["Events","/events/"],["Forms","/forms/"],["Status","/status/"],["Updates","/updates/"],["Support","/support/"],["Legal & Policies","/legal/"]].map(([label,url])=>({label,url})).concat([{label:"Cookie settings",url:"/legal/#privacy",cookie:true}]);
-const BUILTIN_PAGES=[["/","Home","home"],["/info/","About","info"],["/events/","Events","events"],["/forms/","Forms","forms"],["/status/","Status","status"],["/updates/","Updates","updates"],["/support/","Support","support"],["/legal/","Legal","legal"]];
+const DEFAULT_NAV=()=>[["Home","/"],["About","/info/"],["Events","/events/"],["Forms","/forms/"],["Status","/status/"],["Updates","/updates/"],["Wiki","/wiki/"],["Support","/support/"],["Legal","/legal/"]].map(([label,url])=>({id:sid(),label,url,visible:true,newTab:false}));
+const DEFAULT_FOOTER_LINKS=()=>[["Home","/"],["About","/info/"],["Events","/events/"],["Forms","/forms/"],["Status","/status/"],["Updates","/updates/"],["Wiki","/wiki/"],["Support","/support/"],["Legal & Policies","/legal/"]].map(([label,url])=>({label,url})).concat([{label:"Cookie settings",url:"/legal/#privacy",cookie:true}]);
+const BUILTIN_PAGES=[["/","Home","home"],["/info/","About","info"],["/events/","Events","events"],["/forms/","Forms","forms"],["/status/","Status","status"],["/updates/","Updates","updates"],["/wiki/","Wiki","wiki"],["/support/","Support","support"],["/legal/","Legal","legal"]];
 function normSection(s){
   s=Object.assign({id:sid(),type:"text",name:"",visible:true,props:{},style:{},anim:{},hide:[],hideOn:{},scroll:{}},s);
   ["props","style","anim","hideOn","scroll"].forEach(k=>{if(!s[k]||typeof s[k]!=="object")s[k]={}});if(!Array.isArray(s.hide))s.hide=[];return s;
@@ -250,7 +250,7 @@ function makeZip(files){
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 
 /* ---------------- pages: validation, shells, sitemap ---------------- */
-const RESERVED=new Set(["admin","assets","forms","info","events","status","support","legal","updates","p","preview","card","cloudflare-worker","test","404","index","sitemap","robots","content","app","styles","cname","readme","editor"]);
+const RESERVED=new Set(["admin","assets","forms","info","events","status","support","wiki","legal","updates","p","preview","card","cloudflare-worker","test","404","index","sitemap","robots","content","app","styles","cname","readme","editor"]);
 const slugOk=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(s)&&!RESERVED.has(s.split("/")[0]);
 const slugify=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
 const pageLiveUrl=p=>"/"+p.slug+"/";
@@ -294,7 +294,7 @@ function syncPageNav(p){
 
 /* ---------------- link card: the picture Discord and others show for a link ----------------
    They read the saved HTML and never run scripts, so the picture is drawn from the theme here and written into each page. */
-const CARD_PAGES=["index.html","info/index.html","events/index.html","forms/index.html","updates/index.html","updates.html","status/index.html","status.html","support/index.html","legal/index.html","legal.html"];
+const CARD_PAGES=["index.html","info/index.html","events/index.html","forms/index.html","updates/index.html","updates.html","status/index.html","status.html","support/index.html","wiki/index.html","legal/index.html","legal.html"];
 async function drawCard(){
   store.set("mirage-preview",JSON.stringify(S));
   const fr=document.createElement("iframe");

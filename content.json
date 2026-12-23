@@ -1254,6 +1254,13 @@
         "url": "/updates/"
       },
       {
+        "id": "swiki001",
+        "visible": true,
+        "newTab": false,
+        "label": "Wiki",
+        "url": "/wiki/"
+      },
+      {
         "id": "sg5d99nd",
         "visible": true,
         "newTab": false,

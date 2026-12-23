@@ -632,7 +632,7 @@ function applyFooter(c){
   (f.columns||[]).forEach(function(col){if(!col||col.hide)return;var d=h('div',{class:'mi-fcol'},h('b',{text:col.title||''}));(col.links||[]).forEach(function(l){if(l&&l.label)d.append(h('a',{href:safeUrl(l.url),text:l.label}))});var after=ft.querySelector('.official-emails')||ft.lastElementChild;after.before(d)});
   ft.dataset.align=f.align||'';
 }
-var SEOKEY={'/':'home','/info/':'info','/events/':'events','/forms/':'forms','/status/':'status','/updates/':'updates','/support/':'support','/legal/':'legal'};
+var SEOKEY={'/':'home','/info/':'info','/events/':'events','/forms/':'forms','/status/':'status','/updates/':'updates','/wiki/':'wiki','/support/':'support','/legal/':'legal'};
 function setMeta(sel,attr,val){if(val==null||val==='')return;var m=D.head.querySelector(sel);if(!m){m=D.createElement('meta');var parts=sel.match(/\[(\w+:?\w*)="([^"]+)"\]/);if(parts)m.setAttribute(parts[1],parts[2]);D.head.append(m)}m.setAttribute(attr,val)}
 function applySeo(c,page){
   var s=c.seo||{},key=page?null:SEOKEY[location.pathname.replace(/index\.html$/,'')];

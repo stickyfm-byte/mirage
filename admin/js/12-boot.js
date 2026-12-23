@@ -1,7 +1,7 @@
 /* Boot, login, top bar */
 function fillPvPages(){
   const sel=$("#pvPage");if(!sel)return;const cur=sel.value;
-  const base=[["/","Home"],["/info/","About"],["/events/","Events"],["/forms/","Forms"],["/updates/","Updates"],["/status/","Status"],["/support/","Support"],["/legal/","Legal"]];
+  const base=[["/","Home"],["/info/","About"],["/events/","Events"],["/forms/","Forms"],["/updates/","Updates"],["/status/","Status"],["/wiki/","Wiki"],["/support/","Support"],["/legal/","Legal"]];
   sel.innerHTML=base.map(([v,n])=>`<option value="${v}">${n}</option>`).join("")+S.pages.map(p=>`<option value="/preview/?page=${encodeURIComponent(p.id)}&drafts=1">${esc(p.title||p.slug)}</option>`).join("");
   if([...sel.options].some(o=>o.value===cur))sel.value=cur;
 }
