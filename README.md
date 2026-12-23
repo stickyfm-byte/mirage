@@ -7,7 +7,7 @@ Single-page Mirage Productions website.
 - Supplied Mirage logo
 - Smooth eased blue gradient background with slow-drifting colour glow and fine grain (no banding)
 - Live player count for mc.miragesmp.org
-- Endless video rail (13 videos): thumbnails only, eased hover slow-down, drag/swipe with momentum, staggered entrance. Videos, text, creators, status and changelog are edited in the Mirage Editor at `/admin/` (see EDITOR.md); they live in `content.json`
+- Videos: a big screen that plays on the page (YouTube loads only after pressing play) and a looping filmstrip with drag/swipe momentum. Videos, text, creators, status and changelog are edited in the Mirage Editor at `/admin/` (see EDITOR.md); they live in `content.json`
 - Four creator cards with independent 3D Minecraft skin viewers
 - Automatic skin rotation
 - NameMC and YouTube links for each creator
@@ -29,28 +29,20 @@ python -m http.server 8000
 
 Then visit http://localhost:8000
 
-The application form uses FormSubmit and targets applications@miragesmp.org. FormSubmit may ask for an initial email confirmation.
-
 ## Privacy, sharing and forms
 - `assets/consent.js` shows the welcome / cookie banner on every page. Google Analytics (G-8CP2K9MB7N) is only loaded after a visitor chooses "Accept all"; "Essential only" keeps it off, and the footer's "Cookie settings" link reopens the choice (and clears the analytics cookies when switching off).
-- Applications redirect to `/forms/thanks/` (Shimmy's thank-you page) via FormSubmit's `_next` field, and a hidden `_honeypot` field catches basic spam bots.
+- After sending, the form shows its own confirmation. A hidden `_honeypot` field catches basic spam bots.
 - Link previews: every page has Open Graph / Twitter tags pointing at `assets/og-image.jpg` (1200x630), plus `sitemap.xml` and `robots.txt`. They assume the site lives at https://miragesmp.org, so change that base URL if it ever moves.
 - `404.html` and the thank-you page share `assets/shimmy-page.css` and `assets/shimmy.js`.
 
 
 ## Discord application notifications
 
-Application submissions are sent to Discord by `submit-application.php`. The webhook URL is read from the server environment variable `MIRAGE_DISCORD_WEBHOOK`, never from browser JavaScript.
+The form posts to the Cloudflare Worker in `cloudflare-worker/`, which checks each application against `content.json` and sends it to Discord. The webhook URL lives only in the Worker secret `MIRAGE_DISCORD_WEBHOOK`, never in this repository.
 
-### Deployment checklist
-
-1. **Regenerate the webhook in Discord first.** The previous URL was shared in a chat, so treat it as compromised.
-2. Configure the new URL as the server environment variable `MIRAGE_DISCORD_WEBHOOK` in your hosting control panel. Do not put it in `forms/index.html` or `app.js`.
-3. Ensure hosting supports PHP 7.4+, the cURL extension, and outbound HTTPS.
-4. The handler also attempts to email `applications@miragesmp.org` using PHP `mail()`. Confirm mail is configured by the host; otherwise configure an SMTP mailer.
-5. Test with a sample application and confirm the embed arrives in the intended **private staff-only channel**. Application submissions contain personal information, so restrict access to authorised reviewers.
-
-The handler sends one Discord embed per submission, with the available form fields and timestamp. Discord delivery failures are logged server-side and shown to the applicant. Static-only hosting cannot run this PHP handler.
+1. **Regenerate the webhook in Discord if you haven't yet.** An earlier URL was shared in a chat, so treat it as compromised. Then run `npx wrangler secret put MIRAGE_DISCORD_WEBHOOK`.
+2. Deploy with `cd cloudflare-worker && npx wrangler deploy`. This also sets up the spam limit (5 applications per connection in 24 hours, `DAILY_LIMIT` in `worker.js`). Pasting the code into the dashboard works too, but leaves the limit off.
+3. Keep the Discord channel private to authorised reviewers, because applications contain personal information.
 
 ## Mirage Access Studio
 `/admin/` is a visual website studio (drag-and-drop editor, page builder, component library, animations, global styling, media and image editor, scheduling, SEO and backups). See `EDITOR.md`. Public pages load `assets/mirage-studio.js` after `app.js`.

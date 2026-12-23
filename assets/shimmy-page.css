@@ -4,7 +4,7 @@
 .nf h1{font-size:clamp(46px,6.4vw,84px);line-height:.96;letter-spacing:-3.5px;margin:20px 0 22px}
 .nf h1 span{background:linear-gradient(100deg,#9ff3ff 10%,#5cecff 45%,#7fb6ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
 .nf-copy>p{max-width:560px;color:#a9c9d8;font-size:17px;line-height:1.75;margin:0}
-.nf-path{display:inline-flex;align-items:center;gap:10px;max-width:100%;margin-top:26px;padding:9px 14px;border-radius:999px;background:rgba(3,29,50,.55);border:1px solid rgba(104,227,255,.14);font-size:12px;color:#8fb2c4;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.nf-path{display:inline-flex;align-items:center;gap:10px;max-width:100%;margin-top:26px;padding:9px 14px;border-radius:999px;background:rgba(var(--surface),.55);border:1px solid rgba(104,227,255,.14);font-size:12px;color:#8fb2c4;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .nf-path code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d9f7ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .nf-actions{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 0}
 .nf-actions .button{display:inline-flex;align-items:center;gap:8px;transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1),background .3s,border-color .3s}
@@ -24,7 +24,7 @@
 .nf-reflect-wrap{width:var(--mw);height:calc(var(--mw)*.6);margin-top:calc(var(--mw)*-.19);overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 100%);mask-image:linear-gradient(180deg,#000 0,transparent 100%)}
 .nf-reflect{display:block;width:var(--mw);height:auto;overflow:visible;transform:scaleY(-1);opacity:.3;filter:blur(1.2px);animation:nfRipple 4.4s ease-in-out infinite}
 .nf-horizon{position:absolute;left:50%;width:min(460px,86vw);transform:translateX(-50%);top:calc(var(--mw)*1.095);height:1px;background:linear-gradient(90deg,transparent,rgba(150,228,255,.55),transparent);box-shadow:0 0 18px rgba(110,225,255,.35);pointer-events:none}
-.nf-bubble{position:absolute;left:2%;top:7%;max-width:210px;padding:12px 16px;border-radius:16px 16px 16px 4px;font-size:13px;line-height:1.45;color:#e6fbff;background:rgba(8,40,66,.62);border:1px solid rgba(120,225,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 18px 40px -18px rgba(4,24,52,.7);transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.nf-bubble{position:absolute;left:2%;top:7%;max-width:210px;padding:12px 16px;border-radius:16px 16px 16px 4px;font-size:13px;line-height:1.45;color:#e6fbff;background:rgba(var(--surface2),.62);border:1px solid rgba(120,225,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 18px 40px -18px rgba(4,24,52,.7);transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none}
 .nf-bubble.swap{opacity:0;transform:translateY(6px)}
 .nf-name{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#7fb6cc;white-space:nowrap}
 .nf-name b{color:#bff4ff;font-weight:700}
@@ -77,7 +77,7 @@
 .nf-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:28px}
 .nf-confetti span{position:absolute;top:-3%;left:var(--x);width:7px;height:7px;border-radius:1px;background:var(--c);opacity:0;animation:nfFall var(--t) linear infinite;animation-delay:var(--d)}
 .nf-steps{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px;max-width:560px;counter-reset:s}
-.nf-steps li{display:flex;gap:14px;align-items:flex-start;padding:13px 16px;border-radius:14px;background:rgba(3,29,50,.5);border:1px solid rgba(104,227,255,.12);color:#b9d4e1;font-size:14px;line-height:1.55;counter-increment:s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:nfStepIn .9s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i)*120ms + .25s)}
+.nf-steps li{display:flex;gap:14px;align-items:flex-start;padding:13px 16px;border-radius:14px;background:rgba(var(--surface),.5);border:1px solid rgba(104,227,255,.12);color:#b9d4e1;font-size:14px;line-height:1.55;counter-increment:s;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:nfStepIn .9s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i)*120ms + .25s)}
 .nf-steps li:before{content:counter(s);flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:12px;color:#032039;background:linear-gradient(135deg,#9ff3ff,#5cecff)}
 .nf-steps b{color:#fff;font-weight:600}
 @keyframes shWaveL{0%,100%{transform:rotate(10deg)}50%{transform:rotate(-14deg)}}

@@ -1,16 +1,18 @@
 /* Content: collection manager (events, announcements, changelog), navigation, footer, server status, SEO */
 const COLLS={},COLL={};
 const EVSEC=[["current","Current"],["future","Future"],["previous","Previous"]];
+// Same rule as eventSection() in /app.js: a start time decides where the event shows.
+const evSec=e=>{const s=Date.parse(e.startsAt),f=Date.parse(e.endsAt),n=Date.now();return isNaN(s)?e.section:n<s?"future":n<(f>s?f:s+3*36e5)?"current":"previous"};
 const STATUS_OPTS=[["published","Published"],["draft","Draft: hidden"],["archived","Archived: hidden"]];
 const SCHED_F=base=>grid2(FD({k:"publishAt",t:"dt",l:"Go live at (optional)"},base)+FD({k:"unpublishAt",t:"dt",l:"Hide after (optional)"},base));
 const COLL_CFG={
   events:{key:"events",path:"events.items",label:"event",plural:"Events",page:"/events/",sort:true,
     head:()=>grid2(FD({k:"title",l:"Page heading"},"events")+FD({k:"text",l:"Page intro"},"events")),
-    tpl:()=>normItem({section:"future",title:"New event",description:"",date:"",location:"",link:"",linkLabel:"",image:""}),
-    meta:e=>[(EVSEC.find(x=>x[0]===e.section)||[])[1],e.date].filter(Boolean).join(" · "),
+    tpl:()=>normItem({section:"future",startsAt:"",endsAt:"",title:"New event",description:"",date:"",location:"",link:"",linkLabel:"",image:""}),
+    meta:e=>[(EVSEC.find(x=>x[0]===evSec(e))||[])[1],e.startsAt?fmtDate(e.startsAt):e.date].filter(Boolean).join(" · "),
     filters:`<select data-cf="sec"><option value="all">All sections</option>${EVSEC.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select>`,
-    pass:(e,st)=>st.sec==="all"||e.section===st.sec,
-    fields:b=>grid2(FD({k:"title",l:"Event title"},b)+FD({k:"section",t:"select",l:"Shows under",opts:EVSEC.map(([k,n])=>[k,n+" events"])},b)+FD({k:"date",l:"Date / time (any wording)",ph:"Sat 14 Dec, 8pm GMT"},b)+FD({k:"location",l:"Where"},b)+FD({k:"link",t:"url",l:"Link (optional)"},b)+FD({k:"linkLabel",l:"Button label"},b))+FD({k:"image",t:"image",l:"Image"},b)+FD({k:"description",t:"md",l:"Description"},b),
+    pass:(e,st)=>st.sec==="all"||evSec(e)===st.sec,
+    fields:b=>`<p class="hint">Set a start time and the event moves from Future to Current to Previous by itself, with a countdown on the homepage. Without a finish time it counts as running for three hours.</p>`+grid2(FD({k:"title",l:"Event title"},b)+FD({k:"location",l:"Where"},b)+FD({k:"startsAt",t:"dt",l:"Starts (your local time)"},b)+FD({k:"endsAt",t:"dt",l:"Finishes (optional)"},b)+FD({k:"section",t:"select",l:"Shows under (only if no start time)",opts:EVSEC.map(([k,n])=>[k,n+" events"])},b)+FD({k:"date",l:"Date wording (only if no start time)",ph:"Sat 14 Dec, 8pm GMT"},b)+FD({k:"link",t:"url",l:"Link (optional)"},b)+FD({k:"linkLabel",l:"Button label"},b))+FD({k:"image",t:"image",l:"Image"},b)+FD({k:"description",t:"md",l:"Description"},b),
     bulkExtra:`<select data-bx="section"><option value="">Move to…</option>${EVSEC.map(([k,n])=>`<option value="${k}">${n} events</option>`).join("")}</select>`},
   announce:{key:"announce",path:"announcements.items",label:"announcement",plural:"Announcements",page:null,sort:true,
     head:()=>`<p class="hint" style="margin-top:0">Announcements appear wherever you place an <b>Announcements</b> component. Pinned ones stay on top.</p><div class="row tight"><button class="btn sm" id="annPage">Create an Announcements page</button></div>`,

@@ -15,22 +15,26 @@
   <meta name="twitter:title" content="Forms | Mirage Productions">
   <meta name="twitter:description" content="Apply to join the Mirage Productions team. Pick a role and tell us a bit about yourself.">
   <meta name="twitter:image" content="https://miragesmp.org/assets/og-image.jpg">
-<link rel="icon" href="../assets/mirage-m.svg" type="image/svg+xml"><link rel="stylesheet" href="../styles.css">  <script src="/assets/consent.js" defer></script>
+<link rel="icon" href="../assets/mirage-m.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">  <script src="/assets/consent.js" defer></script>
   <link rel="stylesheet" href="/assets/mirage-studio.css">
 </head>
 <body><div class="gradient-bg" aria-hidden="true"></div>
-<header class="topbar"><a class="brand" href="/"><span><b>Mirage</b><small>Productions</small></span></a><nav><a href="/">Home</a><a href="/info/">About</a><a href="/events/">Events</a><a href="/forms/">Forms</a><a href="/status/">Status</a><a href="/updates/">Updates</a><a href="/support/">Support</a><a href="/legal/">Legal</a></nav><a class="discord" href="https://discord.gg/mirageevents" target="_blank" rel="noopener">Discord →</a></header>
-<main><section class="status-page" style="padding-bottom:40px"><div class="status-hero"><span class="eyebrow">Mirage forms</span><h1 data-c="forms.title">Join the Mirage Team</h1><p><span data-c="forms.text">Pick a role, tell us about yourself and send it in. Give accurate details so the team can review your application properly.</span> Fields marked <span class="req">*</span> are required.</p></div></section><section id="forms" class="section apply-section">
-      <div class="section-head">
-        <div><span class="eyebrow">Applications</span><h2 data-c="forms.rolesHeading">Choose a role</h2></div>
-        
+<header class="topbar"><a class="brand" href="/"><span><b>Mirage</b><small>Productions</small></span></a><nav><a href="/">Home</a><a href="/info/">About</a><a href="/events/">Events</a><a href="/forms/" class="active" aria-current="page">Forms</a><a href="/updates/">Updates</a><a href="/support/">Support</a></nav><a class="discord" href="https://discord.gg/mirageevents" target="_blank" rel="noopener">Discord ↗</a></header>
+<main><section class="apply-hero"><h1 data-c="forms.title">Join the Mirage Team</h1><p><span data-c="forms.text">Pick a role, tell us about yourself and send it in. Give accurate details so the team can review your application properly.</span> Fields marked <span class="req">*</span> are required.</p></section><section id="forms" class="apply-section apply-layout">
+      <div class="apply-rail">
+        <h2 id="rolesHeading" data-c="forms.rolesHeading">Choose a role</h2>
+        <div class="role-tabs" role="group" aria-labelledby="rolesHeading"><button class="role-tab selected" data-role="Actor">Actor</button><button class="role-tab" data-role="Trusted">Trusted</button><button class="role-tab" data-role="Builder">Builder</button><button class="role-tab" data-role="Script Writer">Script Writer</button></div>
+        <div class="form-notice" id="formNotice" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>
+          <div><strong data-c="forms.noticeTitle">Applying for more than one role?</strong><p data-c="forms.noticeText">Please don't use the same form for each one, with the same answers copied across. Write new answers for every role you apply for.</p></div>
+        </div>
       </div>
-      <div class="role-tabs"><button class="role-tab selected" data-role="Actor">Actor</button><button class="role-tab" data-role="Trusted">Trusted</button><button class="role-tab" data-role="Builder">Builder</button><button class="role-tab" data-role="Script Writer">Script Writer</button><button class="role-tab" data-role="Moderator">Moderator</button></div>
       <form class="application-form" id="applicationForm" method="POST">
         <input type="text" name="_honeypot" value="" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <input type="hidden" name="Role" id="roleField" value="Actor">
 
-        <p class="apply-as">Applying as <b id="applyAs">Actor</b><span class="draft" id="draftNote" hidden>Draft saved on this device</span></p>
+        <p class="apply-as"><span>Applying as <b id="applyAs">Actor</b></span><span class="apply-meta"><span id="applyProgress"></span><span class="draft" id="draftNote" hidden>Draft saved on this device</span></span></p>
         <div class="role-closed" id="roleClosed" hidden></div>
         <div class="form-block" id="coreBlock"></div>
         <div class="form-block" id="roleBlock"></div>
@@ -43,11 +47,11 @@
           <div class="tick" aria-hidden="true">✓</div>
           <h3 data-c="forms.successTitle">Application sent</h3>
           <p data-c="forms.successText">Thanks for applying to Mirage. The team will review it and get in touch on Discord or by email.</p>
-          <button class="button secondary" type="button" id="sendAnother">Send another application</button>
+          <button class="button secondary" type="button" id="sendAnother">Apply for another role</button>
         </div>
       </form>
     </section></main>
-<footer><div class="footer-brand"><img src="../assets/Untitled612_20261101132623-removebg-preview.png" alt="Mirage SMP"></div><div class="footer-actions"><a href="/">Home</a><a href="/forms/">Forms</a><a href="/info/">About</a><a href="/events/">Events</a><a href="/status/">Status</a><a href="/updates/">Updates</a><a href="/support/">Support</a><a href="/legal/">Legal & Policies</a><a href="/legal/#privacy" data-cookie-settings>Cookie settings</a></div><div class="official-links"><b>Official Links</b><a href="https://miragesmp.org/" target="_blank" rel="noopener">Website</a><a href="https://discord.gg/mirageevents" target="_blank" rel="noopener">Discord</a><a href="https://www.youtube.com/@yknimc" target="_blank" rel="noopener">ykni</a><a href="https://www.youtube.com/@naltrexi" target="_blank" rel="noopener">Nalt</a><a href="https://www.youtube.com/@Kingston_isGud" target="_blank" rel="noopener">Kingston</a></div><div class="official-emails"><b>Contact</b><a href="mailto:contact@miragesmp.org">contact@miragesmp.org</a><a href="mailto:applications@miragesmp.org">applications@miragesmp.org</a><a href="mailto:staff@miragesmp.org">staff@miragesmp.org</a></div><small>© <span id="year"></span> Mirage Productions. Minecraft is a trademark of Mojang Studios.</small></footer><script>
+<footer><div class="footer-brand"><img src="../assets/Untitled612_20261101132623-removebg-preview.png" alt="Mirage SMP"></div><div class="footer-actions"><a href="/">Home</a><a href="/info/">About</a><a href="/events/">Events</a><a href="/forms/">Forms</a><a href="/updates/">Updates</a><a href="/support/">Support</a><a href="/status/">Status</a><a href="/legal/">Legal &amp; Policies</a><a href="/legal/#privacy" data-cookie-settings>Cookie settings</a></div><div class="official-links"><b>Official Links</b><a href="https://miragesmp.org/" target="_blank" rel="noopener">Website</a><a href="https://discord.gg/mirageevents" target="_blank" rel="noopener">Discord</a><a href="https://www.youtube.com/@yknimc" target="_blank" rel="noopener">ykni</a><a href="https://www.youtube.com/@naltrexi" target="_blank" rel="noopener">Nalt</a><a href="https://www.youtube.com/@Kingston_isGud" target="_blank" rel="noopener">Kingston</a></div><div class="official-emails"><b>Contact</b><a href="mailto:contact@miragesmp.org">contact@miragesmp.org</a><a href="mailto:applications@miragesmp.org">applications@miragesmp.org</a><a href="mailto:staff@miragesmp.org">staff@miragesmp.org</a></div><small>© <span id="year"></span> Mirage Productions. Minecraft is a trademark of Mojang Studios.</small></footer><script>
   (() => {
     const form = document.getElementById("applicationForm");
     if (!form) return;
@@ -64,7 +68,7 @@
         const data = {};
         for (const [k, v] of new FormData(form).entries()) data[k] = k in data ? data[k] + ", " + v : v;
         const missing = [...form.querySelectorAll("fieldset[data-required]")].find(g => !g.querySelector("input:checked"));
-        if (missing) { missing.scrollIntoView({ block: "center" }); throw new Error("Please choose at least one option for \u201c" + missing.dataset.label + "\u201d."); }
+        if (missing) { missing.scrollIntoView({ block: "center" }); missing.querySelector("input").focus({ preventScroll: true }); throw new Error("Please choose at least one option for \u201c" + missing.dataset.label + "\u201d."); }
         const response = await fetch("https://mirage-applications-api.soobiem13.workers.dev/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -75,9 +79,9 @@
           throw new Error(result.error || "We couldn't send your application. Please try again.");
         }
         status.textContent = "";
-        form.reset();
         window.clearApplicationDraft && window.clearApplicationDraft();
         form.classList.add("is-sent");
+        popTick(form.querySelector(".tk.big"));
         document.getElementById("formSuccess").focus();
       } catch (error) {
         status.className = "is-error";
@@ -88,7 +92,7 @@
       }
     });
     const again = document.getElementById("sendAnother");
-    if (again) again.addEventListener("click", () => { form.classList.remove("is-sent"); window.scrollTo({ top: form.offsetTop - 140, behavior: "smooth" }); });
+    if (again) again.addEventListener("click", () => { form.classList.remove("is-sent"); document.getElementById("forms").scrollIntoView(); });
   })();
 </script>
 <script src="../app.js"></script>

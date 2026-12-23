@@ -105,11 +105,12 @@ function validateDynamic(def, input) {
   }
   if (fields.Email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.Email)) return bad("Please enter a valid email address.");
   if (fields.Age !== undefined) {
-    const age = Number(fields.Age), min = Number(def.minAge) || 13;
-    if (!Number.isInteger(age) || age < min || age > 99) return bad(`You must be at least ${min} to apply.`);
+    const age = Number(fields.Age), min = Math.max(Number(cfg.minAge) || 0, Number(def.minAge) || 13);
+    if (!Number.isInteger(age) || age < min || age > 99) return bad(`You must be ${min} or older to apply for ${cfg.name}.`);
   }
 
   for (const q of cfg.questions) {
+    if (q.type === "heading") continue;
     const label = clean(q.label, 250);
     if (!label || label in fields) continue;
     const type = q.type || "text";
@@ -164,9 +165,44 @@ function validateLegacy(input) {
     const required = ["Timezone", "Availability", "Writing Experience", "Why Script Writer", "Story Approach", "Writing Sample", "Teamwork"];
     if (required.some(name => !fields[name])) return bad("Please complete all required Script Writer fields.");
   } else if (!fields.Application) {
-    return bad("Please complete the Application field.");
+    // The live form asks its own questions, so pass those answers on instead of rejecting them.
+    const known = new Set([...Object.keys(fields), ...Object.values(LEGACY_ALIASES)]);
+    const extra = Object.entries(input).filter(([k, v]) => !k.startsWith("_") && !known.has(k) && clean(v, 1000)).slice(0, 30);
+    if (!extra.length) return bad("Please complete the Application field.");
+    for (const [k, v] of extra) fields[clean(k, 250)] = clean(v, 1000);
+    const total = Object.entries(fields).reduce((n, [k, v]) => n + k.length + v.length, 0);
+    if (total > MAX_TOTAL_CHARS) return bad("Your application is too long. Please shorten your answers and try again.", 413);
   }
   return { role, color: ROLE_COLORS[role], fields };
+}
+
+// Spam limit: at most DAILY_LIMIT applications per connection in 24 hours.
+// Each connection gets its own counter, which deletes itself a day after the last application.
+const DAILY_LIMIT = 5;
+const DAY = 24 * 60 * 60 * 1000;
+export class ApplicationLimiter {
+  constructor(state) { this.storage = state.storage; }
+  async fetch() {
+    const now = Date.now();
+    const sent = ((await this.storage.get("sent")) || []).filter(t => now - t < DAY);
+    if (sent.length >= DAILY_LIMIT) return new Response(null, { status: 429 });
+    await this.storage.put("sent", [...sent, now]);
+    await this.storage.setAlarm(now + DAY);
+    return new Response(null, { status: 204 });
+  }
+  async alarm() { await this.storage.deleteAll(); }
+}
+async function overLimit(request, env) {
+  if (!env.APPLICATION_LIMITER) return false;        // not set up (for example, the code was pasted into the dashboard)
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const connection = ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;   // one IPv6 home is a whole /64
+  try {
+    const id = env.APPLICATION_LIMITER.idFromName(connection);
+    return (await env.APPLICATION_LIMITER.get(id).fetch("https://limiter/")).status === 429;
+  } catch (error) {
+    console.error("Limiter unavailable", error);     // never lose a real application because of the counter
+    return false;
+  }
 }
 
 export default {
@@ -204,6 +240,9 @@ export default {
     const result = def ? validateDynamic(def, input) : validateLegacy(input);
     if (result.error) return json({ ok: false, error: result.error }, result.status || 400, origin);
     const { role, color, fields } = result;
+    if (await overLimit(request, env)) {
+      return json({ ok: false, error: `You've reached the limit of ${DAILY_LIMIT} applications a day. Please try again tomorrow, or email applications@miragesmp.org.` }, 429, origin);
+    }
 
     const toField = ([name, value]) => ({
       name: name.slice(0, 256),

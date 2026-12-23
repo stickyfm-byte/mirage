@@ -75,7 +75,9 @@ const CATALOG={
 /* built-in homepage sections: what can be edited, hidden and animated */
 const BUILTIN_INFO={
  hero:{name:"Hero",desc:"The main banner with the server panel.",elements:[["tag","Small tag"],["title","Headline"],["text","Intro text"],["buttons","Buttons"],["server","Server panel"]],parts:[["eyebrow","Tag"],["heading","Headline"],["text","Intro text"],["buttons","Buttons"],["media","Server panel"]]},
- videos:{name:"Videos",desc:"Scrolling video rail.",elements:[["eyebrow","Label"],["title","Title"],["rail","Video rail"]],parts:[["heading","Heading"],["media","Video rail"]]},
+ videos:{name:"Videos",desc:"A big player with a scrolling filmstrip.",elements:[["eyebrow","Label"],["title","Title"],["stage","Big player"],["rail","Filmstrip"]],parts:[["heading","Heading"],["media","Video rail"]]},
+ event:{name:"Next event",desc:"Countdown to your next event. Hidden when nothing is planned.",elements:[["info","Event name and time"],["clock","Countdown"],["button","Buttons"]],parts:[["items","Event name and time"]]},
+ join:{name:"Open roles",desc:"Roles people can apply for, from your application form.",elements:[["title","Title"],["text","Text"],["list","Roles"]],parts:[["heading","Heading"],["items","Roles"]]},
  creators:{name:"Creators",desc:"Creator cards.",elements:[["eyebrow","Label"],["title","Title"],["grid","Creator cards"]],parts:[["heading","Heading"],["items","Creator cards"]]},
  status:{name:"System status",desc:"Live status board.",elements:[["eyebrow","Label"],["title","Title"],["button","Button"],["grid","Status tiles"]],parts:[["heading","Heading"],["items","Status tiles"]]},
  info:{name:"Disclaimer & EULA",desc:"Legal summary cards.",elements:[["disclaimer","Disclaimer card"],["eula","EULA card"]],parts:[["items","Cards"]]}

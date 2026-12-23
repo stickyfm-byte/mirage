@@ -28,7 +28,7 @@ function normalise(c){
   c.theme=Object.assign({preset:"default"},PRESETS.default,c.theme);delete c.theme.name;
   c.themeSchedule=Array.isArray(c.themeSchedule)?c.themeSchedule:[];
   c.events=Object.assign({title:"Events",text:"",items:[]},c.events);
-  c.events.items=(Array.isArray(c.events.items)?c.events.items:[]).map(e=>Object.assign({id:"e"+Math.random().toString(36).slice(2,9),section:"future",title:"",description:"",date:"",location:"",link:"",linkLabel:""},e));
+  c.events.items=(Array.isArray(c.events.items)?c.events.items:[]).map(e=>Object.assign({id:"e"+Math.random().toString(36).slice(2,9),section:"future",startsAt:"",endsAt:"",title:"",description:"",date:"",location:"",link:"",linkLabel:""},e));
   c.banners=(Array.isArray(c.banners)?c.banners:[]).map(b=>Object.assign({id:uid(),enabled:true,label:"",text:"",color:"#0b70a6",link:"",linkLabel:"",dismissible:true,start:"",end:""},b));
   if(!c.banners.length&&c.site.announcement.enabled&&c.site.announcement.text){c.banners.push({id:uid(),enabled:true,label:"",text:c.site.announcement.text,color:"#0b70a6",link:c.site.announcement.link||"",linkLabel:c.site.announcement.linkLabel||"",dismissible:false,start:"",end:""});c.site.announcement.enabled=false}
   c.hero=Object.assign({tag:"",titleLine1:"",titleLine2:"",text:"",buttonLabel:""},c.hero);
@@ -41,10 +41,10 @@ function normalise(c){
   c.eula=Object.assign({title:"",text:"",buttonLabel:"",url:""},c.eula);
   c.updates=Object.assign({title:"",text:"",items:[]},c.updates);
   c.footer=Object.assign({officialLinks:[],emails:[],copyright:""},c.footer);
-  c.forms=Object.assign({title:"",text:"",rolesHeading:"",successTitle:"",successText:"",submitLabel:"Send application",privacyNote:"",minAge:13,roles:[]},c.forms);
+  c.forms=Object.assign({title:"",text:"",rolesHeading:"",noticeTitle:"",noticeText:"",successTitle:"",successText:"",submitLabel:"Send application",privacyNote:"",minAge:13,roles:[]},c.forms);
   c.forms.core=Object.assign({legend:"About you",sub:"",fields:[]},c.forms.core);
   if(!c.forms.core.fields.length) c.forms.core.fields=CORE_DEFAULT();
-  c.forms.roles=(c.forms.roles||[]).map(r=>Object.assign({name:"",open:true,note:"",closesOn:"",color:"#5865F2",legend:"Your application",sub:"",introTitle:"",introText:"",questions:[]},r));
+  c.forms.roles=(c.forms.roles||[]).map(r=>Object.assign({name:"",blurb:"",minAge:0,open:true,note:"",closesOn:"",color:"#5865F2",legend:"Your application",sub:"",introTitle:"",introText:"",questions:[]},r));
   c.forms.roles.forEach(r=>{r.questions=(r.questions||[]).map(q=>Object.assign({id:uid(),label:"",type:"text",required:false,placeholder:"",help:"",width:"full",maxLength:200,options:[]},q));});
   c.site.showLabels=!!c.site.showLabels;
   c.support=Object.assign({eyebrow:"",title:"",text:"",cardEyebrow:"",cardTitle:"",cardText:"",securityTitle:"",securityNote:"",tipsTitle:"",tips:[],contactsTitle:"",discordLabel:"",buttonLabel:"",buttonUrl:""},c.support);

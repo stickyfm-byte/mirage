@@ -1,7 +1,7 @@
 /* Existing Mirage Access views, kept as they were */
 /* ---------------- application builder ---------------- */
 let APP={sub:"roles",role:0,open:new Set()};
-const QTYPES={text:"Short answer",textarea:"Long answer",number:"Number",email:"Email",url:"Link",select:"Dropdown",radio:"Choose one",checkbox:"Choose many",yesno:"Yes / No"};
+const QTYPES={text:"Short answer",textarea:"Long answer",number:"Number",email:"Email",url:"Link",select:"Dropdown",radio:"Choose one",checkbox:"Choose many",yesno:"Yes / No",heading:"Section heading"};
 const HAS_OPTS=t=>["select","radio","checkbox"].includes(t);
 const HAS_LEN=t=>["text","textarea","email","url"].includes(t);
 const newQ=(label,type="textarea",o={})=>Object.assign({id:uid(),label,type,required:true,placeholder:"",help:"",width:"full",maxLength:type==="textarea"?1000:200,options:[]},o);
@@ -12,6 +12,7 @@ const TEMPLATES={
 };
 const COLORS=["#5865F2","#57F287","#FEE75C","#EB459E","#ED4245","#3BA9FF","#FFA24C"];
 function qSize(q){
+  if(q.type==="heading") return 0;
   if(HAS_LEN(q.type)) return Math.min(Number(q.maxLength)||(q.type==="textarea"?1000:200),1000);
   if(q.type==="checkbox") return Math.min(q.options.join(", ").length,1000);
   if(HAS_OPTS(q.type)) return Math.max(0,...q.options.map(o=>o.length));
@@ -30,6 +31,7 @@ function validateForms(){
     names.add(n.toLowerCase());
     const seen=new Set();
     r.questions.forEach((q,qi)=>{
+      if(q.type==="heading") q.required=false;   // a required heading would make every application fail
       const l=q.label.trim();
       if(!l) errors.push({role:ri,msg:`${rn}: question ${qi+1} has no text.`});
       else if(seen.has(l.toLowerCase())) errors.push({role:ri,msg:`${rn}: "${l}" appears twice.`});
@@ -50,9 +52,9 @@ function qHTML(q,ri,qi){
     <label class="f"><span>Question</span><input type="text" data-bind="${p}.label" data-qlabel value="${esc(q.label)}"></label>
     <div class="grid2"><label class="f"><span>Answer type</span><select data-bind="${p}.type" data-after="rr">${Object.entries(QTYPES).map(([k,l])=>`<option value="${k}" ${q.type===k?"selected":""}>${l}</option>`).join("")}</select></label>
     <label class="f"><span>Width</span><select data-bind="${p}.width"><option value="full" ${q.width!=="half"?"selected":""}>Full width</option><option value="half" ${q.width==="half"?"selected":""}>Half width (pairs with the next half)</option></select></label></div>
-    ${SW("Required",p+".required")}<div style="height:14px"></div>
-    ${F("Help text under the question (optional)",p+".help")}
-    ${(q.type==="yesno"||q.type==="radio"||q.type==="checkbox")?"":F(q.type==="select"?"Prompt shown before choosing":"Placeholder",p+".placeholder")}
+    ${q.type==="heading"?"":SW("Required",p+".required")}<div style="height:14px"></div>
+    ${F(q.type==="heading"?"Text under the heading (optional)":"Help text under the question (optional)",p+".help")}
+    ${(q.type==="yesno"||q.type==="radio"||q.type==="checkbox"||q.type==="heading")?"":F(q.type==="select"?"Prompt shown before choosing":"Placeholder",p+".placeholder")}
     ${HAS_LEN(q.type)?F("Maximum characters",p+".maxLength",{type:"number"}):""}
     ${HAS_OPTS(q.type)?`<label class="f"><span>Options (one per line, at least two)</span><textarea data-opts="${ri}.${qi}" rows="4">${esc(q.options.join("\n"))}</textarea></label>`:""}</div>`:"";
   return `<div class="q ${open?"open":""}" data-qid="${q.id}"><div class="qhead" data-qt="${ri}.${qi}"><span class="qtype">${QTYPES[q.type]||q.type}</span><b class="qtitle">${esc(q.label||"(no question text)")}</b>${q.required?'<span class="qreq">required</span>':""}
@@ -63,7 +65,8 @@ function roleEditor(r,ri){
   return `<div class="card"><div class="item-head" style="margin-bottom:10px"><h2 style="margin:0 auto 0 0;font:800 19px var(--display)">${esc(r.name||"New role")}</h2>
     <button class="btn sm" data-rpv="${esc(r.name)}">Preview</button><button class="ibtn" data-rmv="-1" aria-label="Move role up">↑</button><button class="ibtn" data-rmv="1" aria-label="Move role down">↓</button><button class="ibtn x" data-rdel="${ri}" aria-label="Delete role">✕</button></div>
     <div class="grid2">${F("Role name",p+".name")}<div style="padding-top:24px">${SW("Accepting applications",p+".open")}</div>
-    ${F("Close automatically after (optional)",p+".closesOn",{type:"date"})}${F("Colour of the Discord message",p+".color",{type:"color"})}</div>
+    ${F("Close automatically after (optional)",p+".closesOn",{type:"date"})}${F("Colour of the Discord message",p+".color",{type:"color"})}${F("Minimum age for this role (0 = same as every role)",p+".minAge",{type:"number"})}</div>
+    ${F("Short description on the role button (optional)",p+".blurb",{ph:"What this role does, in one line"})}
     ${F("Message shown when closed (optional)",p+".note",{ph:"We're not taking applications for this role right now."})}
     <h3>Heading and introduction</h3>
     <div class="grid2">${F("Section heading",p+".legend")}${F("Intro title (optional)",p+".introTitle")}</div>
@@ -76,18 +79,19 @@ function roleEditor(r,ri){
 }
 function rolesView(){
   const roles=S.forms.roles;if(APP.role>=roles.length)APP.role=Math.max(0,roles.length-1);
-  const list=roles.map((x,i)=>{const[st,txt]=roleStatus(x);return `<button class="rcard ${i===APP.role?"on":""}" data-role="${i}"><span class="dot ${st}"></span><span class="rn">${esc(x.name||"(unnamed)")}</span><small>${x.questions.length} questions · ${esc(txt)}</small></button>`}).join("");
+  const list=roles.map((x,i)=>{const[st,txt]=roleStatus(x);return `<button class="rcard ${i===APP.role?"on":""}" data-role="${i}"><span class="dot ${st}"></span><span class="rn">${esc(x.name||"(unnamed)")}</span><small>${x.questions.filter(q=>q.type!=="heading").length} questions · ${esc(txt)}</small></button>`}).join("");
   return `<div class="appgrid"><div><div class="rolelist">${list}</div>
     <div class="card" style="margin-top:12px;padding:18px"><h3 style="margin-top:0">Add a role</h3><label class="f"><span>Start from</span><select id="newTpl">${Object.entries(TEMPLATES).map(([k,t])=>`<option value="${k}">${esc(t.name)}</option>`).join("")}${roles.map((x,i)=>`<option value="copy:${i}">Copy of ${esc(x.name||"role "+(i+1))}</option>`).join("")}</select></label>
     <button class="btn primary" id="newRole" style="width:100%;justify-content:center">＋ Add role</button></div></div>
     <div>${roles[APP.role]?roleEditor(roles[APP.role],APP.role):`<div class="empty">No roles yet. Add one on the left.</div>`}</div></div>`;
 }
 const coreView=()=>`<div class="card"><h2>Common questions</h2><p class="hint">Every applicant answers these first. Name, email, Discord and age are always included so reviewers can reach people. You can reword them.</p>
-  <div class="grid2">${F("Section heading","forms.core.legend")}${F("Minimum age","forms.minAge",{type:"number"})}</div>${F("Subheading","forms.core.sub",{area:1,rows:2})}
+  <div class="grid2">${F("Section heading","forms.core.legend")}${F("Minimum age for every role","forms.minAge",{type:"number"})}</div>${F("Subheading","forms.core.sub",{area:1,rows:2})}
   ${S.forms.core.fields.map((f,i)=>`<div class="item"><div class="item-head"><b>${esc(f.key)}</b></div><div class="grid2">${F("Question text","forms.core.fields."+i+".label")}${F("Placeholder","forms.core.fields."+i+".placeholder")}</div></div>`).join("")}</div>`;
 const pageView=()=>`<div class="card"><h2>Page and messages</h2>
   ${F("Page heading","forms.title")}${F("Intro text","forms.text",{area:1,rows:3})}
   <div class="grid2">${F("Heading above the role buttons","forms.rolesHeading")}${F("Send button label","forms.submitLabel")}</div>
+  <h3>Notice beside the form</h3><p class="hint">Shown under the role buttons. Clear both boxes to hide it.</p>${F("Notice heading","forms.noticeTitle")}${F("Notice text","forms.noticeText",{area:1,rows:3})}
   ${F("Privacy note under the button","forms.privacyNote",{area:1,rows:2})}
   <h3>After sending</h3>${F("Confirmation heading","forms.successTitle")}${F("Confirmation message","forms.successText",{area:1,rows:2})}</div>`;
 function formsView(){
@@ -111,7 +115,8 @@ homeText:()=>`
 
 videos:()=>`
 <div class="card"><h2>Video rotation</h2>
-  <p class="hint">Videos scroll across the home page in this order. Paste links one per line. Drag a card to reorder it.</p>
+  <p class="hint">The first video is on the big screen, and the rest scroll underneath in this order. Paste links one per line. Drag a card to reorder it.</p>
+  ${S.videos.some(v=>!v.title)?`<p><button class="btn" id="vtitles">Fill in missing titles (${S.videos.filter(v=>!v.title).length})</button></p>`:""}
   <div class="vadd"><textarea id="vnew" placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…"></textarea><button class="btn primary" id="vaddBtn">Add</button></div>
   ${S.videos.length?`<div class="vgrid" id="vgrid">${S.videos.map(vcard).join("")}</div>`:`<div class="empty" style="margin-top:18px">No videos yet. The site shows its built-in list until you add some.</div>`}
   <h3>Rotation speed</h3>
@@ -172,6 +177,7 @@ status:()=>`
   <div class="grid2">${F("Home page heading","status.homeTitle")}${F("Status page heading","status.pageTitle")}</div>${F("Status page intro","status.pageText",{area:1,rows:2})}
   <h3>Services</h3>
   ${listHTML("status.items",(s,i,p)=>`<div class="grid2">${F("Service name",p+".name")}${F("Text shown",p+".label",{ph:"Operational"})}</div>
+   ${SW("This is the Minecraft server: check it automatically",p+".live","Set Degraded or Down by hand to override it")}<div style="height:12px"></div>
     <label class="f"><span>Colour</span><select data-bind="${p}.level"><option value="ok" ${s.level==="ok"?"selected":""}>Green: all good</option><option value="warn" ${s.level==="warn"?"selected":""}>Yellow: degraded or maintenance</option><option value="bad" ${s.level==="bad"?"selected":""}>Red: outage or closed</option></select></label>`,"Service")}
   ${addBtn("status.items",{name:"",label:"Operational",level:"ok"},"Add service")}</div>`,
 
@@ -201,10 +207,15 @@ function addVideos(text,after){
   parts.forEach(l=>{const id=ytId(l);if(!id){bad.push(l);return}if(S.videos.some(v=>v.id===id)){dup++;return}S.videos.push({id,title:""});added++});
   touch();after(bad);
   toast(`${added} added`+(dup?`, ${dup} already in the list`:"")+(bad.length?`, ${bad.length} not recognised`:""),!!bad.length&&!added);
-  S.videos.slice(-added).filter(v=>!v.title).forEach(async v=>{
-    try{const r=await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+v.id));const j=await r.json();
-      if(j.title&&!v.title){v.title=j.title;const inp=document.querySelector(`[data-vt="${S.videos.indexOf(v)}"]`);if(inp)inp.value=j.title;touch()}}catch(e){}});
+  if(added)fetchTitles(S.videos.slice(-added));
   return true;
+}
+// Looks up titles on YouTube for videos that don't have one. Returns how many it found.
+async function fetchTitles(list){
+  const found=await Promise.all(list.filter(v=>!v.title).map(async v=>{
+    try{const r=await fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+v.id));const j=await r.json();
+      if(j.title&&!v.title){v.title=j.title;const inp=document.querySelector(`[data-vt="${S.videos.indexOf(v)}"]`);if(inp)inp.value=j.title;touch();return 1}}catch(e){}return 0}));
+  return found.reduce((a,b)=>a+b,0);
 }
 async function uploadFile(file){
   if(file.size>5*1024*1024) throw new Error(file.name+" is over 5 MB");
@@ -227,6 +238,8 @@ videos(p){
   const ta=$("#vnew");
   const add=()=>{if(addVideos(ta.value,bad=>{ta.value=bad.join("\n")}))render(true)};
   $("#vaddBtn").addEventListener("click",add);
+  const vt=$("#vtitles");
+  if(vt)vt.addEventListener("click",async()=>{vt.disabled=true;vt.textContent="Looking up titles…";const n=await fetchTitles(S.videos);render(true);toast(n?`${n} title${n===1?"":"s"} added. Check them, then publish.`:"No titles found. You can type them in instead.",!n)});
   ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();add()}});
   ta.addEventListener("paste",()=>setTimeout(()=>{if(/\n/.test(ta.value.trim()))add()},0));
   p.querySelectorAll("[data-vt]").forEach(i=>i.addEventListener("input",()=>{S.videos[+i.dataset.vt].title=i.value;touch()}));
@@ -256,7 +269,7 @@ forms(p){
     const v=$("#newTpl").value;let qs;
     if(v.startsWith("copy:")){qs=JSON.parse(JSON.stringify(S.forms.roles[+v.slice(5)].questions)).map(q=>({...q,id:uid()}))}else qs=TEMPLATES[v].make();
     const src=v.startsWith("copy:")?S.forms.roles[+v.slice(5)]:null;
-    S.forms.roles.push(Object.assign({name:"",open:true,note:"",closesOn:"",color:COLORS[S.forms.roles.length%COLORS.length],legend:"Your application",sub:"Tell us about yourself, your experience and your availability.",introTitle:"",introText:""},src?{legend:src.legend,sub:src.sub,introTitle:src.introTitle,introText:src.introText,color:src.color}:{},{questions:qs}));
+    S.forms.roles.push(Object.assign({name:"",blurb:"",minAge:0,open:true,note:"",closesOn:"",color:COLORS[S.forms.roles.length%COLORS.length],legend:"Your application",sub:"Tell us about yourself, your experience and your availability.",introTitle:"",introText:""},src?{legend:src.legend,sub:src.sub,introTitle:src.introTitle,introText:src.introText,color:src.color}:{},{questions:qs}));
     APP.role=S.forms.roles.length-1;touch();render();
     const n=document.querySelector('[data-bind$=".name"]');n&&n.focus();
   });

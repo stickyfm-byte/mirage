@@ -53,8 +53,25 @@ Pages, sections, events, announcements and changelog entries can be Draft, Publi
 - "Work offline" + "Download JSON" lets you edit with no token; commit the downloaded file yourself.
 - Anyone can open /admin/ but cannot save without a token with write access. Revoke the token on GitHub to cut access.
 
+## Legal, Status and Updates: two identical files each
+`legal.html`, `status.html` and `updates.html` are exact copies of `legal/index.html`, `status/index.html` and `updates/index.html`, because hosts disagree about which one to serve at `/legal/`. After editing one by hand, copy it over the other. Never turn them into redirects: on some hosts that makes the page reload forever.
+
+## Events by date
+Give an event a start time and it moves from Future to Current to Previous by itself, on every page that is open. Without a finish time it counts as running for three hours. The homepage shows a countdown to the next one, or "Happening now", and hides the strip when nothing is planned. Events without a start time stay where "Shows under" puts them, except that a plain date such as "23 December 2026" moves to Previous once the day is over.
+
+## Homepage
+The scenes at the top of the homepage, About, Events, Updates and Status are drawn by `assets/scene.js` in the current theme's colours. "Next event" and "Open roles" are built-in sections, so you can move, rename or hide them like the others.
+
+## System status
+Turn on "This is the Minecraft server" for one service and the site checks it for real, on the Status page and the homepage. Set that service to Degraded or Down by hand to override the check, for example during maintenance. The other services show what you set.
+
+## Fonts
+Manrope is served from `assets/fonts/`, so no request goes to Google. If you pick another font in Global Styling it is loaded from Google Fonts, so mention that in the Privacy Policy.
+
 ## Application editor (Applications tab)
-Roles, questions and form text are stored in `content.json` under `forms`. For each role you can set: name, open/closed, an automatic close date, a closed message, the Discord message colour, the intro text, and a list of questions. Question types: short answer, long answer, number, email, link, dropdown, choose one, choose many, yes/no. Each question can be required or optional, full or half width, and have help text, a placeholder and a maximum length. New roles can start from a template or copy an existing role. "Preview" shows the real form with your unpublished edits.
+Roles, questions and form text are stored in `content.json` under `forms`. For each role you can set: name, open/closed, an automatic close date, a closed message, the Discord message colour, the intro text, and a list of questions. Question types: short answer, long answer, number, email, link, dropdown, choose one, choose many, yes/no, plus "Section heading", which splits a long form into titled parts and is never sent to Discord. Each question can be required or optional, full or half width, and have help text, a placeholder and a maximum length. New roles can start from a template or copy an existing role. "Preview" shows the real form with your unpublished edits.
+
+Each role also has a one-line description for its button, and its own minimum age if it needs a higher one (Actor is 15). If an applicant reuses a long answer from another role, the form shows a gentle warning but still lets them send it. The notice under the role buttons (about not reusing answers) is under "Page and messages"; clear both boxes to hide it. Answers are saved on the applicant's device separately for each role; the "About you" details never are.
 
 ## Deploying the worker (do this BEFORE pushing the site)
 The Cloudflare worker in `cloudflare-worker/` now reads the form definition from the live `content.json` and checks every submission against it. If it can't load the definition it falls back to the old built-in rules, so applications keep working.

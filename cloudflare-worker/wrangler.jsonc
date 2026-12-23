@@ -3,7 +3,14 @@
   "name": "mirage-applications-api",
   "main": "worker.js",
   "compatibility_date": "2026-10-15",
+  // Keep any variables that were added in the Cloudflare dashboard.
+  "keep_vars": true,
   "vars": {
     "ALLOWED_ORIGINS": "https://miragesmp.org,https://www.miragesmp.org"
-  }
+  },
+  // Counts applications per connection (see ApplicationLimiter in worker.js).
+  "durable_objects": {
+    "bindings": [{ "name": "APPLICATION_LIMITER", "class_name": "ApplicationLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ApplicationLimiter"] }]
 }

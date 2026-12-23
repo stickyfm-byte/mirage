@@ -21,7 +21,10 @@
     "videosEyebrow": "VIDEOS",
     "videosTitle": "Our Videos",
     "creatorsEyebrow": "CREATORS",
-    "creatorsTitle": "Meet our Creators"
+    "creatorsTitle": "Meet our Creators",
+    "eventTitle": "Next event",
+    "joinTitle": "Join the team",
+    "joinText": "Actors, builders and writers bring Mirage to life. Pick a role and show us what you can do."
   },
   "videos": [
     {
@@ -125,7 +128,8 @@
       {
         "name": "Minecraft Server",
         "label": "Operational",
-        "level": "ok"
+        "level": "ok",
+        "live": true
       },
       {
         "name": "Applications",
@@ -158,6 +162,42 @@
     "text": "The latest Mirage launches, changes and production updates, all in one place.",
     "items": [
       {
+        "id": "inewsite1",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
+        "link": "/",
+        "linkLabel": "See the homepage",
+        "date": "23 December 2026",
+        "title": "A New Look for the Mirage Website",
+        "body": "The homepage, About, Events, Status and application pages have all been rebuilt. You can now watch our videos on the homepage, see a countdown to the next event, and check whether the server is online."
+      },
+      {
+        "id": "ixmaspvp1",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
+        "link": "/events/",
+        "linkLabel": "Event details",
+        "date": "23 December 2026",
+        "title": "Christmas PvP Event on PVPHQ",
+        "body": "Our Christmas PvP event takes place on 23 December at 6:00 PM GMT (7:00 PM CET) on play.pvphq.com, with random kits, team battles and duels."
+      },
+      {
+        "id": "iroles261",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
+        "link": "/forms/",
+        "linkLabel": "See open roles",
+        "date": "23 December 2026",
+        "title": "Four Roles Open for Applications",
+        "body": "Applications are open for Actor, Trusted, Builder and Script Writer. Each role now has its own questions, so write new answers if you apply for more than one."
+      },
+      {
         "id": "iteq0xba",
         "status": "published",
         "publishAt": "",
@@ -165,7 +205,7 @@
         "image": "",
         "link": "",
         "linkLabel": "",
-        "date": "8 December, 2026",
+        "date": "8 December 2026",
         "title": "Moderator Applications Closed",
         "body": "Mirage closed recruitment for Moderators due to full moderator team."
       },
@@ -177,7 +217,7 @@
         "image": "",
         "link": "",
         "linkLabel": "",
-        "date": "September 26, 2026",
+        "date": "26 September 2026",
         "title": "Script Writer Applications Opened",
         "body": "Mirage opened recruitment for Script Writers to help develop event stories, scenes and production material."
       },
@@ -189,7 +229,7 @@
         "image": "",
         "link": "",
         "linkLabel": "",
-        "date": "September 20, 2026",
+        "date": "20 September 2026",
         "title": "Mirage Events Website Launched",
         "body": "The official Mirage website went live with creator information, videos, applications and project information."
       },
@@ -201,7 +241,7 @@
         "image": "",
         "link": "",
         "linkLabel": "",
-        "date": "September 15, 2026",
+        "date": "15 September 2026",
         "title": "New Production Team Structure Introduced",
         "body": "Mirage introduced a clearer production structure for creators, actors, trusted members, builders and staff."
       }
@@ -251,6 +291,8 @@
     "title": "Join the Mirage Team",
     "text": "Pick a role, tell us about yourself and send it in. Give accurate details so the team can review your application properly.",
     "rolesHeading": "Choose a role",
+    "noticeTitle": "Applying for more than one role?",
+    "noticeText": "Please don't use the same form for each one, with the same answers copied across. Write new answers for every role you apply for.",
     "successTitle": "Application sent",
     "successText": "Thanks for applying to Mirage. The team will review it and get in touch on Discord or by email.",
     "submitLabel": "Send application",
@@ -259,24 +301,207 @@
     "roles": [
       {
         "name": "Actor",
+        "blurb": "Play characters in roleplay and productions.",
         "open": true,
         "note": "",
         "closesOn": "",
         "color": "#5865F2",
-        "legend": "Your application",
-        "sub": "Tell us about yourself, your experience and your availability.",
+        "legend": "Availability and setup",
+        "sub": "When you're free, and what you play with.",
         "introTitle": "",
         "introText": "",
         "questions": [
           {
-            "id": "q31440510",
-            "label": "Application",
+            "id": "qact01",
+            "label": "Timezone",
+            "type": "text",
+            "required": true,
+            "placeholder": "e.g. GMT / BST",
+            "help": "",
+            "width": "half",
+            "maxLength": 100,
+            "options": []
+          },
+          {
+            "id": "qact02",
+            "label": "Hours you can give each week",
+            "type": "select",
+            "required": true,
+            "placeholder": "Choose an option",
+            "help": "",
+            "width": "half",
+            "maxLength": 200,
+            "options": [
+              "Under 3 hours",
+              "3 to 5 hours",
+              "6 to 10 hours",
+              "More than 10 hours"
+            ]
+          },
+          {
+            "id": "qact03",
+            "label": "When are you usually free?",
+            "type": "checkbox",
+            "required": true,
+            "placeholder": "",
+            "help": "Pick every time that suits you, in your own timezone.",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "Weekday afternoons",
+              "Weekday evenings",
+              "Weekend daytimes",
+              "Weekend evenings"
+            ]
+          },
+          {
+            "id": "qact04",
+            "label": "Do you own Minecraft: Java Edition?",
+            "type": "yesno",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "half",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qact05",
+            "label": "Do you have a working microphone?",
+            "type": "yesno",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "half",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qact07",
+            "label": "Are you happy for your voice and character to appear in published Mirage videos?",
+            "type": "yesno",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qact08",
+            "label": "Your experience",
+            "type": "heading",
+            "required": false,
+            "placeholder": "",
+            "help": "New to acting? That's fine. Tell us what you'd bring instead.",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qact09",
+            "label": "Acting and roleplay experience",
             "type": "textarea",
             "required": true,
-            "placeholder": "Tell us about yourself, your experience and your availability.",
+            "placeholder": "SMPs, roleplay servers, voice acting, theatre or videos you've been in. If this is your first time, say so.",
             "help": "",
             "width": "full",
             "maxLength": 1000,
+            "options": []
+          },
+          {
+            "id": "qact10",
+            "label": "Links to your acting or videos",
+            "type": "textarea",
+            "required": false,
+            "placeholder": "Paste links to clips, videos or a channel, one per line.",
+            "help": "",
+            "width": "full",
+            "maxLength": 500,
+            "options": []
+          },
+          {
+            "id": "qact11",
+            "label": "Why do you want to act for Mirage?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "What draws you to the story, and what would you add to the cast?",
+            "help": "",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qact12",
+            "label": "Show us your acting",
+            "type": "heading",
+            "required": false,
+            "placeholder": "",
+            "help": "There are no right answers here. We want to see how you think in character.",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qact13",
+            "label": "Which characters do you enjoy playing?",
+            "type": "checkbox",
+            "required": true,
+            "placeholder": "",
+            "help": "Pick as many as you like.",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "Heroes",
+              "Villains",
+              "Leaders and nobles",
+              "Mysterious strangers",
+              "Comic relief",
+              "Background characters"
+            ]
+          },
+          {
+            "id": "qact14",
+            "label": "Describe a character you would like to play in Mirage",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Who are they, what do they want, and what's standing in their way?",
+            "help": "",
+            "width": "full",
+            "maxLength": 1000,
+            "options": []
+          },
+          {
+            "id": "qact15",
+            "label": "Scene: your closest ally has just betrayed you in front of the whole kingdom. What does your character say and do?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Write it as a short scene, with dialogue and actions.",
+            "help": "",
+            "width": "full",
+            "maxLength": 1000,
+            "options": []
+          },
+          {
+            "id": "qact16",
+            "label": "Another actor goes off script in the middle of a recording. What do you do?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Tell us how you would keep the scene going, and what you would do after the take.",
+            "help": "",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qact17",
+            "label": "Is there anything you would not be comfortable acting out?",
+            "type": "textarea",
+            "required": false,
+            "placeholder": "Themes, situations or types of scene. This will not count against you.",
+            "help": "",
+            "width": "full",
+            "maxLength": 500,
             "options": []
           },
           {
@@ -290,28 +515,139 @@
             "maxLength": 1000,
             "options": []
           }
-        ]
+        ],
+        "minAge": 15
       },
       {
         "name": "Trusted",
+        "blurb": "Join as a trusted member of the community.",
         "open": true,
         "note": "",
         "closesOn": "",
         "color": "#57F287",
-        "legend": "Your application",
-        "sub": "Tell us about yourself, your experience and your availability.",
+        "legend": "You and Mirage",
+        "sub": "How you know us, and when you're around.",
         "introTitle": "",
         "introText": "",
         "questions": [
           {
-            "id": "qb4f11edb",
-            "label": "Application",
+            "id": "qtru01",
+            "label": "Timezone",
+            "type": "text",
+            "required": true,
+            "placeholder": "e.g. GMT / BST",
+            "help": "",
+            "width": "half",
+            "maxLength": 100,
+            "options": []
+          },
+          {
+            "id": "qtru02",
+            "label": "How long have you been part of the Mirage community?",
+            "type": "select",
+            "required": true,
+            "placeholder": "Choose an option",
+            "help": "",
+            "width": "half",
+            "maxLength": 200,
+            "options": [
+              "Less than a month",
+              "1 to 3 months",
+              "3 to 6 months",
+              "More than 6 months"
+            ]
+          },
+          {
+            "id": "qtru03",
+            "label": "When are you usually online?",
+            "type": "checkbox",
+            "required": true,
+            "placeholder": "",
+            "help": "Pick every time that suits you, in your own timezone.",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "Weekday afternoons",
+              "Weekday evenings",
+              "Weekend daytimes",
+              "Weekend evenings"
+            ]
+          },
+          {
+            "id": "qtru04",
+            "label": "What have you taken part in so far?",
             "type": "textarea",
             "required": true,
-            "placeholder": "Tell us about yourself, your experience and your availability.",
+            "placeholder": "Events, videos, Discord chats or anything else. If you are new, tell us how you found Mirage.",
+            "help": "",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qtru05",
+            "label": "Trust and judgement",
+            "type": "heading",
+            "required": false,
+            "placeholder": "",
+            "help": "Tell us what you would really do, not what you think we want to hear.",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qtru06",
+            "label": "Why do you want to be Trusted, and why should we trust you?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "",
             "help": "",
             "width": "full",
             "maxLength": 1000,
+            "options": []
+          },
+          {
+            "id": "qtru07",
+            "label": "Have you held a trusted or staff position before?",
+            "type": "textarea",
+            "required": false,
+            "placeholder": "Where it was, what you did, and why it ended.",
+            "help": "",
+            "width": "full",
+            "maxLength": 600,
+            "options": []
+          },
+          {
+            "id": "qtru08",
+            "label": "A friend asks you to share part of a storyline that is not public yet. What do you do?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qtru09",
+            "label": "You see someone you get along with breaking the rules. What do you do?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qtru10",
+            "label": "Have you ever been banned or punished on Mirage or another server?",
+            "type": "yesno",
+            "required": true,
+            "placeholder": "",
+            "help": "Saying yes does not rule you out. Use the last box to explain.",
+            "width": "full",
+            "maxLength": 200,
             "options": []
           },
           {
@@ -329,24 +665,171 @@
       },
       {
         "name": "Builder",
+        "blurb": "Build the kingdoms, realms and sets.",
         "open": true,
         "note": "",
         "closesOn": "",
         "color": "#FEE75C",
-        "legend": "Your application",
-        "sub": "Tell us about yourself, your experience and your availability.",
+        "legend": "Availability and tools",
+        "sub": "When you're free, and what you build with.",
         "introTitle": "",
         "introText": "",
         "questions": [
           {
-            "id": "qfb71dba6",
-            "label": "Application",
+            "id": "qbld01",
+            "label": "Timezone",
+            "type": "text",
+            "required": true,
+            "placeholder": "e.g. GMT / BST",
+            "help": "",
+            "width": "half",
+            "maxLength": 100,
+            "options": []
+          },
+          {
+            "id": "qbld02",
+            "label": "Hours you can give each week",
+            "type": "select",
+            "required": true,
+            "placeholder": "Choose an option",
+            "help": "",
+            "width": "half",
+            "maxLength": 200,
+            "options": [
+              "Under 3 hours",
+              "3 to 5 hours",
+              "6 to 10 hours",
+              "More than 10 hours"
+            ]
+          },
+          {
+            "id": "qbld03",
+            "label": "How well do you know WorldEdit?",
+            "type": "radio",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "Never used it",
+              "I know the basics",
+              "Confident",
+              "Advanced"
+            ]
+          },
+          {
+            "id": "qbld04",
+            "label": "Other building tools you use",
+            "type": "checkbox",
+            "required": false,
+            "placeholder": "",
+            "help": "Leave this blank if you only build by hand.",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "FastAsyncWorldEdit",
+              "Axiom",
+              "VoxelSniper",
+              "goBrush",
+              "WorldPainter",
+              "Litematica"
+            ]
+          },
+          {
+            "id": "qbld05",
+            "label": "Your builds",
+            "type": "heading",
+            "required": false,
+            "placeholder": "",
+            "help": "Screenshots matter more to us than long answers.",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qbld06",
+            "label": "Portfolio",
             "type": "textarea",
             "required": true,
-            "placeholder": "Tell us about yourself, your experience and your availability.",
+            "placeholder": "Links to screenshots, videos or a portfolio, one per line. Google Drive, Imgur and YouTube links are all fine.",
+            "help": "Only share builds you made. If it was a team build, say which parts were yours.",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qbld07",
+            "label": "Which styles do you build best?",
+            "type": "checkbox",
+            "required": true,
+            "placeholder": "",
+            "help": "Pick as many as you like.",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "Medieval",
+              "Fantasy",
+              "Ruins and ancient",
+              "Modern",
+              "Terrain and landscapes",
+              "Interiors",
+              "Organics and statues"
+            ]
+          },
+          {
+            "id": "qbld08",
+            "label": "Building experience",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Servers, build teams, events or your own projects, and what you did on each. If this is your first team, say so.",
             "help": "",
             "width": "full",
             "maxLength": 1000,
+            "options": []
+          },
+          {
+            "id": "qbld09",
+            "label": "How you work",
+            "type": "heading",
+            "required": false,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qbld10",
+            "label": "Pick one of your builds and tell us how you made it",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "How did you plan it, what went wrong, and what would you change now?",
+            "help": "",
+            "width": "full",
+            "maxLength": 1000,
+            "options": []
+          },
+          {
+            "id": "qbld11",
+            "label": "You are asked to build a city gate for a kingdom that has just lost a war. What would it look like?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Think about shape, blocks, damage and what it tells players about the kingdom.",
+            "help": "",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qbld12",
+            "label": "A build you spent days on needs big changes before filming. What do you do?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 600,
             "options": []
           },
           {
@@ -364,6 +847,7 @@
       },
       {
         "name": "Script Writer",
+        "blurb": "Write the stories and scenes for our events.",
         "open": true,
         "note": "",
         "closesOn": "",
@@ -476,6 +960,7 @@
       },
       {
         "name": "Moderator",
+        "blurb": "Keep the community safe and welcoming.",
         "open": false,
         "note": "",
         "closesOn": "",
@@ -578,7 +1063,7 @@
     ],
     "core": {
       "legend": "About you",
-      "sub": "Reviewers use these to find and contact you. You must be 13 or older to apply.",
+      "sub": "Reviewers use these to find and contact you.",
       "fields": [
         {
           "key": "Minecraft Username",
@@ -643,7 +1128,9 @@
         "date": "23 December 2026",
         "location": "play.pvphq.com",
         "link": "",
-        "linkLabel": ""
+        "linkLabel": "",
+        "startsAt": "2026-12-23T18:00:00.000Z",
+        "endsAt": ""
       }
     ]
   },
@@ -739,7 +1226,7 @@
       },
       {
         "id": "snsgubib",
-        "visible": true,
+        "visible": false,
         "newTab": false,
         "label": "Status",
         "url": "/status/"
@@ -760,7 +1247,7 @@
       },
       {
         "id": "sh3ttop7",
-        "visible": true,
+        "visible": false,
         "newTab": false,
         "label": "Legal",
         "url": "/legal/"
@@ -798,6 +1285,19 @@
         "ref": "hero"
       },
       {
+        "id": "event",
+        "type": "builtin",
+        "name": "Next event",
+        "visible": true,
+        "props": {},
+        "style": {},
+        "anim": {},
+        "hide": [],
+        "hideOn": {},
+        "scroll": {},
+        "ref": "event"
+      },
+      {
         "id": "videos",
         "type": "builtin",
         "name": "Videos",
@@ -809,6 +1309,19 @@
         "hideOn": {},
         "scroll": {},
         "ref": "videos"
+      },
+      {
+        "id": "join",
+        "type": "builtin",
+        "name": "Open roles",
+        "visible": true,
+        "props": {},
+        "style": {},
+        "anim": {},
+        "hide": [],
+        "hideOn": {},
+        "scroll": {},
+        "ref": "join"
       },
       {
         "id": "creators",
