@@ -33,10 +33,6 @@
       "title": ""
     },
     {
-      "id": "3vRonNY7BSM",
-      "title": ""
-    },
-    {
       "id": "uKXckokWTmM",
       "title": ""
     },
@@ -57,15 +53,7 @@
       "title": ""
     },
     {
-      "id": "8gpw4hmgqpk",
-      "title": ""
-    },
-    {
       "id": "bkAkwNIf_jg",
-      "title": ""
-    },
-    {
-      "id": "WIKkHbfah8g",
       "title": ""
     },
     {
@@ -83,6 +71,10 @@
     {
       "id": "KSy0v6ViFgQ",
       "title": ""
+    },
+    {
+      "id": "gpwOrixZlVA",
+      "title": "Escaping Minecraft's Afterlife"
     }
   ],
   "videoRail": {
@@ -90,6 +82,7 @@
   },
   "creators": [
     {
+      "hide": false,
       "name": "ykni",
       "lookup": "ykni",
       "uuid": "bf2501d592d9430884f66f7fd6c61735",
@@ -99,6 +92,7 @@
       "role": "Minecraft creator"
     },
     {
+      "hide": true,
       "name": "NaltRexo",
       "lookup": "NaltRexo",
       "uuid": "",
@@ -108,6 +102,7 @@
       "role": "Minecraft creator"
     },
     {
+      "hide": false,
       "name": "kingstqn",
       "lookup": "kingstqn",
       "uuid": "",
@@ -163,21 +158,49 @@
     "text": "The latest Mirage launches, changes and production updates, all in one place.",
     "items": [
       {
+        "id": "iteq0xba",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
+        "link": "",
+        "linkLabel": "",
         "date": "8 December, 2026",
         "title": "Moderator Applications Closed",
         "body": "Mirage closed recruitment for Moderators due to full moderator team."
       },
       {
+        "id": "iz2zz3mx",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
+        "link": "",
+        "linkLabel": "",
         "date": "September 26, 2026",
         "title": "Script Writer Applications Opened",
         "body": "Mirage opened recruitment for Script Writers to help develop event stories, scenes and production material."
       },
       {
+        "id": "ic1n1ovr",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
+        "link": "",
+        "linkLabel": "",
         "date": "September 20, 2026",
         "title": "Mirage Events Website Launched",
         "body": "The official Mirage website went live with creator information, videos, applications and project information."
       },
       {
+        "id": "i5dg2alk",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
+        "link": "",
+        "linkLabel": "",
         "date": "September 15, 2026",
         "title": "New Production Team Structure Introduced",
         "body": "Mirage introduced a clearer production structure for creators, actors, trusted members, builders and staff."
@@ -185,6 +208,11 @@
     ]
   },
   "footer": {
+    "tagline": "",
+    "showBrand": true,
+    "logo": "",
+    "align": "",
+    "columns": [],
     "officialLinks": [
       {
         "label": "Website",
@@ -216,7 +244,8 @@
       "applications@miragesmp.org",
       "staff@miragesmp.org"
     ],
-    "copyright": "Mirage Productions. Minecraft is a trademark of Mojang Studios."
+    "copyright": "Mirage Productions. Minecraft is a trademark of Mojang Studios.",
+    "links": []
   },
   "forms": {
     "title": "Join the Mirage Team",
@@ -604,6 +633,10 @@
     "items": [
       {
         "id": "exaghf6d",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
         "section": "future",
         "title": "Mirage Christmas PvP Event",
         "description": "Join Mirage for a special Christmas PvP event hosted on PVPHQ. Participants will compete using a variety of randomly selected PvP kits, taking part in team battles and individual duels against other members. A relaxed festive gathering focused on friendly competition and community participation.",
@@ -615,15 +648,212 @@
     ]
   },
   "theme": {
+    "preset": "christmas",
     "from": "#0a1f14",
     "mid": "#14402a",
     "to": "#6a1620",
     "angle": 160,
     "accent": "#ffd56b",
     "accent2": "#ff6b6b",
-    "fx": "snow",
-    "preset": "christmas"
+    "fx": "snow"
   },
   "themeSchedule": [],
-  "banners": []
+  "banners": [
+    {
+      "id": "qge9ho35h",
+      "enabled": true,
+      "label": "",
+      "text": "Happy Christmas everybody!",
+      "color": "#c0392b",
+      "link": "",
+      "linkLabel": "",
+      "dismissible": true,
+      "start": "",
+      "end": ""
+    }
+  ],
+  "design": {
+    "type": {},
+    "layout": {},
+    "btn": {},
+    "card": {},
+    "nav": {},
+    "footer": {},
+    "fx": {},
+    "bg": {}
+  },
+  "animations": {
+    "reduced": "respect",
+    "custom": []
+  },
+  "presets": {
+    "design": [],
+    "section": []
+  },
+  "backgrounds": [],
+  "components": [],
+  "media": [],
+  "generated": [],
+  "announcements": {
+    "title": "Announcements",
+    "items": []
+  },
+  "navigation": {
+    "brand": {
+      "line1": "Mirage",
+      "line2": "Productions"
+    },
+    "cta": {
+      "show": true,
+      "label": "Discord ↗",
+      "url": "https://discord.gg/mirageevents"
+    },
+    "items": [
+      {
+        "id": "sejto17u",
+        "visible": true,
+        "newTab": false,
+        "label": "Home",
+        "url": "/"
+      },
+      {
+        "id": "szutgs2y",
+        "visible": true,
+        "newTab": false,
+        "label": "About",
+        "url": "/info/"
+      },
+      {
+        "id": "sv5r2dr3",
+        "visible": true,
+        "newTab": false,
+        "label": "Events",
+        "url": "/events/"
+      },
+      {
+        "id": "s3jlp1e9",
+        "visible": true,
+        "newTab": false,
+        "label": "Forms",
+        "url": "/forms/"
+      },
+      {
+        "id": "snsgubib",
+        "visible": true,
+        "newTab": false,
+        "label": "Status",
+        "url": "/status/"
+      },
+      {
+        "id": "s11vekom",
+        "visible": true,
+        "newTab": false,
+        "label": "Updates",
+        "url": "/updates/"
+      },
+      {
+        "id": "sg5d99nd",
+        "visible": true,
+        "newTab": false,
+        "label": "Support",
+        "url": "/support/"
+      },
+      {
+        "id": "sh3ttop7",
+        "visible": true,
+        "newTab": false,
+        "label": "Legal",
+        "url": "/legal/"
+      }
+    ]
+  },
+  "seo": {
+    "siteName": "Mirage Productions",
+    "titleTemplate": "%s — Mirage Productions",
+    "description": "",
+    "image": "",
+    "twitterCard": "summary_large_image",
+    "canonicalBase": "https://miragesmp.org",
+    "sitemap": true,
+    "jsonLd": {
+      "name": "Mirage Productions",
+      "logo": "",
+      "sameAs": []
+    },
+    "pages": {}
+  },
+  "home": {
+    "sections": [
+      {
+        "id": "hero",
+        "type": "builtin",
+        "name": "Hero",
+        "visible": true,
+        "props": {},
+        "style": {},
+        "anim": {},
+        "hide": [],
+        "hideOn": {},
+        "scroll": {},
+        "ref": "hero"
+      },
+      {
+        "id": "videos",
+        "type": "builtin",
+        "name": "Videos",
+        "visible": true,
+        "props": {},
+        "style": {},
+        "anim": {},
+        "hide": [],
+        "hideOn": {},
+        "scroll": {},
+        "ref": "videos"
+      },
+      {
+        "id": "creators",
+        "type": "builtin",
+        "name": "Creators",
+        "visible": true,
+        "props": {},
+        "style": {},
+        "anim": {},
+        "hide": [],
+        "hideOn": {},
+        "scroll": {},
+        "ref": "creators"
+      },
+      {
+        "id": "status",
+        "type": "builtin",
+        "name": "System status",
+        "visible": true,
+        "props": {},
+        "style": {},
+        "anim": {},
+        "hide": [],
+        "hideOn": {},
+        "scroll": {},
+        "ref": "status"
+      },
+      {
+        "id": "info",
+        "type": "builtin",
+        "name": "Disclaimer & EULA",
+        "visible": true,
+        "props": {},
+        "style": {},
+        "anim": {},
+        "hide": [],
+        "hideOn": {},
+        "scroll": {},
+        "ref": "info"
+      }
+    ],
+    "bg": {
+      "type": "none"
+    },
+    "updatedAt": ""
+  },
+  "pages": []
 }
