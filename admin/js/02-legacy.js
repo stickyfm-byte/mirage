@@ -107,7 +107,7 @@ const LV={ok:"Operational",warn:"Degraded",bad:"Down"};
 const VIEWS={
 homeText:()=>`
 <div class="card"><h2>Hero</h2><p class="hint">The intro at the top of the home page.</p>
-  <div class="grid2">${F("Small tag above the title","hero.tag")}${F("Button label","hero.buttonLabel")}${F("Title line 1 (white)","hero.titleLine1")}${F("Title line 2 (blue, shimmering)","hero.titleLine2")}</div>
+  <div class="grid2">${F("Small tag above the title","hero.tag")}${F("Button label","hero.buttonLabel")}${F("Title line 1 (white)","hero.titleLine1")}${F("Title line 2 (accent colour)","hero.titleLine2")}</div>
   ${F("Intro paragraph","hero.text",{area:1,rows:4})}</div>
 <div class="card"><h2>Small labels</h2><p class="hint">The small words above headings (like "Videos" or "Mirage support") are hidden on the site at the moment. Turn this on to show them.</p>${SW("Show small labels above headings","site.showLabels")}</div>
 <div class="card"><h2>Section headings</h2>

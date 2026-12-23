@@ -28,6 +28,29 @@
       }
     }
     function pine(x,y,s,c){box(x,y,1,2,c);for(var i=0;i<s;i++)box(x-(s-i),y+2+i*2,(s-i)*2+1,2,c);box(x,y+2+s*2,1,2,c)}
+    // Christmas tree, with baubles and a star
+    function fir(x,s){
+      pine(x,3,s,ink("surface",1));
+      for(var i=1;i<s;i++)for(var b=-(s-i)+(i%2);b<=s-i;b+=4)box(x+b,5+i*2,1,1,ink((b+i)%3?"accent":"sand",.95));
+      box(x-1,5+s*2,3,3,ink("accent",1));box(x,4+s*2,1,5,ink("accent",1));
+    }
+    // Snow settles on the highest solid block of every column
+    function settle(){
+      var im=g.getImageData(0,0,cols,top),d=im.data,dark=function(p){return d[p+3]>200&&d[p]<70&&d[p+1]<70&&d[p+2]<90};
+      for(var x=0;x<cols;x++)for(var y=0;y<top;y++){
+        var p=(y*cols+x)*4;
+        if(!dark(p))continue;
+        for(var k=0,n=rnd()>.72?2:1;k<n&&y+k<top;k++){var q=p+k*cols*4;d[q]=236;d[q+1]=246;d[q+2]=250;d[q+3]=235}
+        break;
+      }
+      g.putImageData(im,0,0);
+    }
+    function bats(cx,s){
+      [[-52,96,1],[-34,84,0],[44,92,1],[60,78,0],[-14,104,0]].forEach(function(b){
+        var x=cx+b[0]*s,y=b[1]*s,c=ink("surface",1);
+        box(x-1,y,3,2,c);box(x-4,y+(b[2]?2:1),3,1,c);box(x+2,y+(b[2]?2:1),3,1,c);box(x-5,y+(b[2]?1:2),1,1,c);box(x+5,y+(b[2]?1:2),1,1,c);
+      });
+    }
     function win(x,y){windows.push([Math.round(x),Math.round(y),rnd()])}
     function flag(x,y,h){box(x,y,1,h,ink("surface",1));box(x+1,y+h-3,5,3,ink("sand",.95));box(x+1,y+h-2,3,1,ink("accent",.95))}
     function tower(x,w,h,roof,base,o){
@@ -54,6 +77,7 @@
       tower(cx-w(10),w(20),w(52),"flat",b,{tone:tone,from:b+w(20)});tower(cx-w(4),w(9),w(70),"spire",b,{tone:tone,from:b+w(54)});
       var gw=Math.max(2,Math.round(3.5*s)),lit=ink("accent",tone?.55:.92);
       box(cx-gw,b,gw*2,w(9),lit);box(cx-gw+1,b+w(9),gw*2-2,1,lit);
+      if(!tone&&css.fx==="snow")fir(cx+Math.round(63*s),Math.max(5,Math.round(11*s)));
       if(!tone)[-60,-55,-66,50,58,64].forEach(function(p,i){pine(cx+Math.round(p*s),3,3+i%3,c)});
     }
     function sun(cx,cy,r){
@@ -127,7 +151,7 @@
     var shape=function(t){return wide?.22+.78*Math.pow(t,1.3):.6+.4*Math.abs(t-.5)*2};   // low land behind the text
 
     function build(){
-      var st=getComputedStyle(document.documentElement);
+      var st=getComputedStyle(document.documentElement);css.fx=document.documentElement.dataset.fx;
       ["accent","surface","surface2"].forEach(function(n){css[n]=st.getPropertyValue("--"+n).trim()});
       var a=css.surface.split(",").map(Number),b=css.surface2.split(",").map(Number);
       css.far=a.map(function(v,i){return Math.round((v+b[i])/2)}).join(",");
@@ -142,7 +166,10 @@
       sky=Math.min(top,Math.round(room/cell));                                     // rows free above the horizon
       canvas.width=land.width=cols;canvas.height=rows;land.height=top;
       seed=7;windows=[];live=[];
-      draw[kind](cols*(kind==="worlds"?(wide?.7:.5):wide?.755:.5),wide?Math.min(1.12,(top-(kind==="worlds"?4:14))/118):Math.min(.85,cols/150,room/cell/114,(top-4)/114));
+      var cx=cols*(kind==="worlds"?(wide?.7:.5):wide?.755:.5),size=wide?Math.min(1.12,(top-(kind==="worlds"?4:14))/118):Math.min(.85,cols/150,room/cell/114,(top-4)/114);
+      draw[kind](cx,size);
+      if(css.fx==="snow")settle();
+      if(css.fx==="embers")bats(cx,size);
       specks=[];for(var i=0;i<26;i++)specks.push([(wide?.4+.6*rnd():rnd())*cols,rnd(),.4+rnd()*.8,rnd()*6]);
     }
 
@@ -180,7 +207,7 @@
       windows.forEach(function(w){on(ctx,w[0],w[1],2,3,ink("accent",.72+.28*Math.sin(t*1.3+w[2]*40)))});
       if(action[kind])action[kind](t);
       // the last few rows above the horizon already bend in the heat
-      for(var a=1;a<7;a++){var d0=Math.round(Math.sin(t*2+a*.9)*(1.6-a*.2));if(d0)ctx.drawImage(canvas,0,top-a,cols,1,d0,top-a,cols,1)}
+      for(var a=1;a<7;a++){var d0=Math.round(Math.sin(t*2+a*.9)*(1.6-a*.2));if(d0){ctx.clearRect(0,top-a,cols,1);ctx.drawImage(land,0,top-a,cols,1,d0,top-a,cols,1);ctx.drawImage(land,0,top-a,cols,1,d0>0?d0-cols:d0+cols,top-a,cols,1)}}
       // reflection: each row slides on its own wave and fades with depth
       var depth=rows-top,worlds=kind==="worlds";
       for(var y=0;y<depth;y++){

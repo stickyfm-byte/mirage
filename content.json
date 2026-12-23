@@ -302,6 +302,7 @@
       {
         "name": "Actor",
         "blurb": "Play characters in roleplay and productions.",
+        "minAge": 15,
         "open": true,
         "note": "",
         "closesOn": "",
@@ -515,12 +516,12 @@
             "maxLength": 1000,
             "options": []
           }
-        ],
-        "minAge": 15
+        ]
       },
       {
         "name": "Trusted",
         "blurb": "Join as a trusted member of the community.",
+        "minAge": 0,
         "open": true,
         "note": "",
         "closesOn": "",
@@ -666,6 +667,7 @@
       {
         "name": "Builder",
         "blurb": "Build the kingdoms, realms and sets.",
+        "minAge": 0,
         "open": true,
         "note": "",
         "closesOn": "",
@@ -848,6 +850,7 @@
       {
         "name": "Script Writer",
         "blurb": "Write the stories and scenes for our events.",
+        "minAge": 0,
         "open": true,
         "note": "",
         "closesOn": "",
@@ -961,6 +964,7 @@
       {
         "name": "Moderator",
         "blurb": "Keep the community safe and welcoming.",
+        "minAge": 0,
         "open": false,
         "note": "",
         "closesOn": "",
@@ -1123,14 +1127,14 @@
         "unpublishAt": "",
         "image": "",
         "section": "future",
+        "startsAt": "2026-12-23T18:00:00.000Z",
+        "endsAt": "",
         "title": "Mirage Christmas PvP Event",
         "description": "Join Mirage for a special Christmas PvP event hosted on PVPHQ. Participants will compete using a variety of randomly selected PvP kits, taking part in team battles and individual duels against other members. A relaxed festive gathering focused on friendly competition and community participation.",
         "date": "23 December 2026",
         "location": "play.pvphq.com",
         "link": "",
-        "linkLabel": "",
-        "startsAt": "2026-12-23T18:00:00.000Z",
-        "endsAt": ""
+        "linkLabel": ""
       }
     ]
   },
@@ -1267,7 +1271,9 @@
       "logo": "",
       "sameAs": []
     },
-    "pages": {}
+    "pages": {},
+    "card": "assets/cards/winter-52f5e14f.jpg",
+    "cardLive": "https://miragesmp.org/assets/cards/winter-52f5e14f.jpg"
   },
   "home": {
     "sections": [

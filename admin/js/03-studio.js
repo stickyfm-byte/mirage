@@ -244,7 +244,7 @@ function makeZip(files){
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 
 /* ---------------- pages: validation, shells, sitemap ---------------- */
-const RESERVED=new Set(["admin","assets","forms","info","events","status","support","legal","updates","p","preview","cloudflare-worker","test","404","index","sitemap","robots","content","app","styles","cname","readme","editor"]);
+const RESERVED=new Set(["admin","assets","forms","info","events","status","support","legal","updates","p","preview","card","cloudflare-worker","test","404","index","sitemap","robots","content","app","styles","cname","readme","editor"]);
 const slugOk=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/.test(s)&&!RESERVED.has(s.split("/")[0]);
 const slugify=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
 const pageLiveUrl=p=>"/"+p.slug+"/";
@@ -265,7 +265,7 @@ function pageShell(tpl,p){
   const base=(S.seo.canonicalBase||"https://miragesmp.org").replace(/\/$/,"");
   const t=p.seo.title||p.title,title=p.seo.title&&p.seo.title.includes("|")?t:(S.seo.titleTemplate||"%s").replace("%s",t);
   const desc=p.seo.description||p.description||S.seo.description||"";
-  const img=p.seo.image||S.seo.image||"assets/og-image.jpg",imgU=/^https?:/.test(img)?img:base+"/"+img.replace(/^\//,"");
+  const img=p.seo.image||S.seo.image||S.seo.card||"assets/og-image.jpg",imgU=/^https?:/.test(img)?img:base+"/"+img.replace(/^\//,"");
   const robots=(p.seo.noindex||stateOf(p)!=="live")?'<meta name="robots" content="noindex, nofollow">':"";
   return tpl.replace(/{{TITLE}}/g,attr(title)).replace(/{{DESC}}/g,attr(desc)).replace(/{{CANON}}/g,attr(p.seo.canonical||base+pageLiveUrl(p))).replace(/{{OG_IMAGE}}/g,attr(imgU)).replace("{{ROBOTS}}",robots).replace("{{PAGE_ID}}",attr(p.id));
 }
@@ -286,6 +286,47 @@ function syncPageNav(p){
   else if(i>=0)items.splice(i,1);
 }
 
+/* ---------------- link card: the picture Discord and others show for a link ----------------
+   They read the saved HTML and never run scripts, so the picture is drawn from the theme here and written into each page. */
+const CARD_PAGES=["index.html","info/index.html","events/index.html","forms/index.html","updates/index.html","updates.html","status/index.html","status.html","support/index.html","legal/index.html","legal.html"];
+async function drawCard(){
+  store.set("mirage-preview",JSON.stringify(S));
+  const fr=document.createElement("iframe");
+  fr.style.cssText="position:fixed;left:-3000px;top:0;width:1200px;height:630px;border:0";fr.setAttribute("aria-hidden","true");fr.tabIndex=-1;
+  fr.src="/card/?preview=1&t="+Date.now();
+  const late=new Promise((_,no)=>setTimeout(()=>no(new Error("The link card took too long")),15000));
+  try{
+    const loaded=new Promise(ok=>fr.addEventListener("load",ok));
+    document.body.append(fr);
+    return await Promise.race([late,loaded.then(async()=>{
+      const card=await(fr.contentWindow.mirageCard||Promise.reject(new Error("The card page is missing")));
+      return{file:card.file,colour:card.colour,bytes:new Uint8Array(await card.blob.arrayBuffer())};   // read it before the frame goes away
+    })]);
+  }finally{fr.remove()}
+}
+function patchHead(html,image,colour){
+  return html.replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*/g,(m,a)=>a+attr(image)).replace(/(<meta name="theme-color" content=")[^"]*/,(m,a)=>a+attr(colour));
+}
+// The newest saved copy: GitHub when signed in, otherwise the live site.
+async function readSaved(path){
+  if(CFG.offline){const r=await fetch("/"+path,{cache:"no-store"});if(!r.ok)throw new Error(path+" couldn't be read");return r.text()}
+  const f=await gh(R(`contents/${path}?ref=${encodeURIComponent(CFG.branch)}`));
+  return new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+}
+async function cardFiles(){
+  const card=await drawCard(),own=S.seo.image,base=(S.seo.canonicalBase||"https://miragesmp.org").replace(/\/$/,"");
+  const image=own?(/^https?:/.test(own)?own:base+"/"+own.replace(/^\//,"")):base+"/"+card.file;
+  if(S.seo.card===card.file&&S.seo.cardLive===image)return{};      // nothing changed since last time
+  const files={};
+  await Promise.all(CARD_PAGES.map(async p=>{
+    try{const old=await readSaved(p),next=patchHead(old,image,card.colour);if(next!==old)files[p]=next}
+    catch(e){if(e.status!==404)throw e}
+  }));
+  files[card.file]=card.bytes;
+  S.seo.card=card.file;S.seo.cardLive=image;
+  return files;
+}
+
 /* ---------------- publish pipeline ---------------- */
 async function loadTemplate(){const r=await fetch("../assets/page-template.html",{cache:"no-store"});if(!r.ok)throw new Error("Couldn't load the page template");return r.text()}
 async function buildFiles(){
@@ -294,9 +335,10 @@ async function buildFiles(){
   const files={},gen=[];
   if(needs||old.length){
     const tpl=await loadTemplate();
-    S.pages.forEach(p=>{if(p.status==="published"){const path=p.slug+"/index.html";files[path]=pageShell(tpl,p);gen.push(path)}});
+    S.pages.forEach(p=>{if(p.status==="published"){const path=p.slug+"/index.html";files[path]=pageShell(tpl,p).replace(/(name="theme-color" content=")[^"]*/,(m,a)=>a+attr(S.theme.accent));gen.push(path)}});
   }
   S.generated=gen;
+  try{Object.assign(files,await cardFiles())}catch(e){console.error(e);toast("The link card couldn't be updated this time. Everything else is being published.",true)}
   const deletes=old.filter(x=>!gen.includes(x));
   // sitemap
   let sm=null;
@@ -328,6 +370,7 @@ async function publish(){
   if(pe.length){SUBTAB.pg=pe[0].id;go("pages");toast(pe[0].msg,true);return}
   const btn=$("#publishBtn");btn.disabled=true;btn.textContent="Publishing…";
   S.pages.forEach(p=>{p.sections.forEach(normSection)});
+  const cardWas={card:S.seo.card,cardLive:S.seo.cardLive};          // put back if the pages don't get saved
   try{
     if(CFG.offline){
       const{files,deletes}=await buildFiles();
@@ -345,7 +388,7 @@ async function publish(){
       catch(e){
         if(!(e.status===404||e.status===403||e.status===422)||e.message==="conflict")throw e;
         // fallback to the original single-file commit
-        S.generated=prevGen;const body={message:"Update site content via Mirage Access",content:b64(ser(S)),branch:CFG.branch};if(SHA)body.sha=SHA;
+        S.generated=prevGen;Object.assign(S.seo,cardWas);const body={message:"Update site content via Mirage Access",content:b64(ser(S)),branch:CFG.branch};if(SHA)body.sha=SHA;
         const res=await gh(R(`contents/${FILE}`),{method:"PUT",body:JSON.stringify(body)});newSha=res.content.sha;
         toast("Published content only: this token can't write multiple files, so new page URLs weren't generated.",true);
       }
@@ -354,6 +397,7 @@ async function publish(){
     }
     if(["dash","history","schedule"].includes(TAB))render(true);
   }catch(e){
+    Object.assign(S.seo,cardWas);
     if(e.status===409||e.status===422||e.message==="conflict")toast("Someone else changed the content. Download a backup from Backups, sign in again and re-apply.",true);
     else if(e.status===401||e.status===403)toast("Not allowed to publish.",true);
     else toast("Publish failed: "+e.message,true);

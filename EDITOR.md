@@ -65,6 +65,9 @@ The scenes at the top of the homepage, About, Events, Updates and Status are dra
 ## System status
 Turn on "This is the Minecraft server" for one service and the site checks it for real, on the Status page and the homepage. Set that service to Degraded or Down by hand to override the check, for example during maintenance. The other services show what you set.
 
+## Link card (Discord, X and others)
+The picture shown when someone links the site is drawn by `card/index.html` from the current theme, homepage title and server address. Publishing draws it again if any of those changed, saves it in `assets/cards/` and updates every page. A theme that starts by itself on a schedule changes the card the next time you publish. To use your own picture instead, set a default sharing image under SEO. Discord can keep showing an old card for a while for links it has already seen.
+
 ## Fonts
 Manrope is served from `assets/fonts/`, so no request goes to Google. If you pick another font in Global Styling it is loaded from Google Fonts, so mention that in the Privacy Policy.
 

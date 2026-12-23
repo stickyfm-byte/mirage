@@ -1,7 +1,7 @@
 .nf{min-height:min(780px,calc(100svh - 74px));display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px;padding:36px 0 80px}
 .nf-copy .eyebrow{display:inline-flex;align-items:center;gap:10px}
 .nf-copy .eyebrow:before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,#69edff)}
-.nf h1{font-size:clamp(46px,6.4vw,84px);line-height:.96;letter-spacing:-3.5px;margin:20px 0 22px}
+.nf h1{font-size:clamp(46px,6.4vw,84px);line-height:1.08;letter-spacing:-3.5px;margin:20px 0 22px}
 .nf h1 span{background:linear-gradient(100deg,#9ff3ff 10%,#5cecff 45%,#7fb6ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
 .nf-copy>p{max-width:560px;color:#a9c9d8;font-size:17px;line-height:1.75;margin:0}
 .nf-path{display:inline-flex;align-items:center;gap:10px;max-width:100%;margin-top:26px;padding:9px 14px;border-radius:999px;background:rgba(var(--surface),.55);border:1px solid rgba(104,227,255,.14);font-size:12px;color:#8fb2c4;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -88,3 +88,4 @@
   .sh-arm-l.wave,.sh-spark,.nf-steps li{animation:none!important}
   .nf-confetti{display:none}
 }
+.nf-path[hidden]{display:none}

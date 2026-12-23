@@ -72,7 +72,7 @@ function mountStructure(box,t,o){
 const INSP_TABS=[["content","Content"],["layout","Layout"],["style","Style"],["motion","Motion"],["vis","Show"]];
 function builtinContent(sec,t){
   const r=sec.ref,sp=secPath(t,sec.id);
-  if(r==="hero")return `${FDS([{k:"hero.tag",l:"Small tag above the title"},{k:"hero.titleLine1",l:"Title line 1 (white)"},{k:"hero.titleLine2",l:"Title line 2 (accent, shimmering)"},{k:"hero.text",t:"area",rows:4,l:"Intro paragraph"}],"")}
+  if(r==="hero")return `${FDS([{k:"hero.tag",l:"Small tag above the title"},{k:"hero.titleLine1",l:"Title line 1 (white)"},{k:"hero.titleLine2",l:"Title line 2 (accent colour)"},{k:"hero.text",t:"area",rows:4,l:"Intro paragraph"}],"")}
    <h4 class="sub">Buttons</h4>${FDS([{k:"hero.buttonLabel",l:"Main button label"},{k:"buttonUrl",l:"Main button link",ph:"#videos"},{k:"buttonStyle",t:"select",l:"Main button style",opts:[["","Site default"],...BTN_STYLES]},{k:"button2Label",l:"Second button label (optional)"},{k:"button2Url",l:"Second button link"},{k:"button2Style",t:"select",l:"Second button style",opts:BTN_STYLES,def:"secondary"}],sp+".props")}
    <h4 class="sub">Animated title</h4>${FD({k:"titleFx",t:"select",l:"Title effect",opts:TFX_OPTS},sp+".props")}${FD({k:"align",t:"seg",l:"Text alignment",opts:[["","Default"],["center","Centered"]]},sp+".props")}`;
   if(r==="videos")return FDS([{k:"sections.videosEyebrow",l:"Small label"},{k:"sections.videosTitle",l:"Heading"},{k:"videoRail.speed",t:"range",l:"Scroll speed (0 = still)",min:0,max:140,step:2,def:44,unit:" px/s"}],"")+`<button class="btn sm" data-goto="videos">Manage videos →</button>`;

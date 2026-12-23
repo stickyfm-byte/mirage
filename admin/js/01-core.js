@@ -11,7 +11,7 @@ let CFG={repo:"stickyfm-byte/mirage",branch:"main",token:""};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function toast(m,bad){const t=$("#toast");t.textContent=m;t.className="toast show"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="toast",bad?5500:2600)}
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const b64=s=>{let r="";new TextEncoder().encode(s).forEach(x=>r+=String.fromCharCode(x));return btoa(r)};
+const b64=s=>{let r="";(typeof s==="string"?new TextEncoder().encode(s):s).forEach(x=>r+=String.fromCharCode(x));return btoa(r)};
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
 const get=(o,p)=>p.split(".").reduce((x,k)=>x==null?x:x[k],o);
 function set(o,p,v){const k=p.split(".");const l=k.pop();let x=o;k.forEach(a=>{if(typeof x[a]!=="object"||x[a]==null)x[a]={};x=x[a]});x[l]=v}

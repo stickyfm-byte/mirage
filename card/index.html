@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Link card — Mirage Productions</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    body{overflow:auto}
+    .stage{position:relative;width:1200px;height:630px;overflow:hidden}
+    .stage canvas{position:absolute;inset:0;width:1200px;height:630px}
+    #sceneCanvas{visibility:hidden}
+  </style>
+</head>
+<body>
+  <!-- Draws the picture shown when the site is linked on Discord and elsewhere. The editor opens this page when you publish. -->
+  <div class="stage"><canvas id="sceneCanvas" data-scene="home" aria-hidden="true"></canvas><canvas id="card" width="1200" height="630" role="img" aria-label="Link card preview"></canvas></div>
+  <script src="../app.js"></script>
+  <script src="../assets/scene.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const W = 1200, H = 630, VERSION = 1;               // raise VERSION after changing the drawing, so a new file name is used
+    const rgb = h => { h = h.slice(1); if (h.length === 3) h = h.replace(/./g, "$&$&"); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    const rgba = (h, a) => `rgba(${rgb(h).join()},${a})`;
+    // Same card for the same theme, every time
+    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+    async function draw() {
+      const content = await contentReady || {};
+      const t = { from: "#061a2b", mid: "#0b2e4a", to: "#245f8b", angle: 180, accent: "#65eaff", accent2: "#ffcf8a", fx: "none", ...pickTheme(content.theme, content.themeSchedule) };
+      const line1 = content.hero?.titleLine1 || "Mirage", line2 = content.hero?.titleLine2 || "Productions", ip = content.site?.serverIp || "mc.miragesmp.org";
+      const logo = new Image(); logo.src = "../assets/mirage-logo.png";
+      const scene = document.getElementById("sceneCanvas");
+      await Promise.all([logo.decode(), document.fonts.load("500 100px Manrope"), document.fonts.load("700 26px Manrope")]);
+      while (!scene.classList.contains("is-in")) await new Promise(r => setTimeout(r, 30));
+
+      const c = document.getElementById("card"), x = c.getContext("2d");
+      // background: the site's gradient and glows
+      const a = (Number(t.angle) || 180) * Math.PI / 180, len = Math.abs(W * Math.sin(a)) + Math.abs(H * Math.cos(a)), dx = Math.sin(a) * len / 2, dy = -Math.cos(a) * len / 2;
+      const bg = x.createLinearGradient(W / 2 - dx, H / 2 - dy, W / 2 + dx, H / 2 + dy);
+      bg.addColorStop(0, t.from); bg.addColorStop(.5, t.mid || t.from); bg.addColorStop(1, t.to || t.from);
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      [[.2, .25, .45, t.accent, .16], [.8, .2, .4, t.accent2 || t.accent, .1]].forEach(([gx, gy, r, col, o]) => {
+        const g = x.createRadialGradient(W * gx, H * gy, 0, W * gx, H * gy, W * r); g.addColorStop(0, rgba(col, o)); g.addColorStop(1, rgba(col, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      });
+      x.imageSmoothingEnabled = false; x.drawImage(scene, 0, 0, W, H); x.imageSmoothingEnabled = true;
+      // seasonal weather
+      for (let i = 0; i < 70 && t.fx && t.fx !== "none"; i++) {
+        const px = rnd() * W, py = rnd() * H, s = 2 + rnd() * 4;
+        if (px < 640 && py > 150 && py < 530) continue;  // keep it off the words
+        x.globalAlpha = .45 + rnd() * .5;
+        if (t.fx === "snow") { x.fillStyle = "#fff"; x.beginPath(); x.arc(px, py, s, 0, 7); x.fill(); }
+        else if (t.fx === "petals") { x.fillStyle = "#ffc4dd"; x.save(); x.translate(px, py); x.rotate(rnd() * 6); x.beginPath(); x.ellipse(0, 0, s * 1.7, s * .9, 0, 0, 7); x.fill(); x.restore(); }
+        else { x.fillStyle = "#ffa24d"; x.fillRect(px, py, s * 1.3, s * 1.3); }
+      }
+      x.globalAlpha = 1;
+      // words: the whole logo, title, one line about us, server address
+      const text = (s, y, size, weight, colour, max) => {
+        x.letterSpacing = -size * (size > 60 ? .045 : .012) + "px"; x.fillStyle = colour;
+        x.font = `${weight} ${size}px Manrope`; const w = x.measureText(s).width;
+        if (w > max) { size *= max / w; x.font = `${weight} ${size}px Manrope`; }
+        x.fillText(s, 70, y);
+      };
+      x.drawImage(logo, 62, 34, 111 * logo.width / logo.height, 111);
+      text(line1, 252, 112, 500, "#f3fdff", 600); text(line2, 370, 112, 500, t.accent, 620);
+      text("Original Minecraft events, videos", 420, 29, 500, "#dbe9ef", 600); text("and community projects", 456, 29, 500, "#dbe9ef", 600);
+      x.font = "700 26px Manrope"; x.letterSpacing = "0px";
+      const bw = Math.ceil(x.measureText(ip).width) + 52, by = 477, bh = 52;
+      x.fillStyle = t.accent; x.fillRect(70 + 6, by, bw - 12, bh); x.fillRect(70, by + 6, bw, bh - 12);
+      x.fillStyle = "#06140f"; x.fillText(ip, 70 + 26, by + 35);
+
+      const key = JSON.stringify([VERSION, t.from, t.mid, t.to, t.angle, t.accent, t.accent2, t.fx, line1, line2, ip]);
+      let h = 5381; for (const ch of key) h = (h * 33 ^ ch.codePointAt(0)) >>> 0;
+      const season = { snow: "winter", petals: "spring", embers: "autumn" }[t.fx] || "mirage";
+      return { file: `assets/cards/${season}-${h.toString(16)}.jpg`, colour: t.accent, blob: await new Promise(r => c.toBlob(r, "image/jpeg", .9)) };
+    }
+    window.mirageCard = draw();
+  })();
+  </script>
+</body>
+</html>

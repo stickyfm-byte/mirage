@@ -53,7 +53,10 @@ function pickTheme(base,sched){const now=Date.now(),hit=(sched||[]).find(e=>e&&e
 function applyTheme(t){
   let st=document.getElementById("themeStyle");
   if(!st){st=document.createElement("style");st.id="themeStyle";document.head.appendChild(st);}
-  const css=themeCSS(t);st.textContent=css;
+  const css=themeCSS(t);
+  document.documentElement.dataset.fx=css&&t.fx||"";   // read by scene.js
+  st.textContent=css;
+  if(css) document.querySelector('meta[name="theme-color"]')?.setAttribute("content",t.from);
   document.getElementById("themeFx")?.remove();
   const kind=t&&t.fx;
   if(!css||!["snow","petals","embers"].includes(kind)||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
