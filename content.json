@@ -971,6 +971,249 @@
         ]
       },
       {
+        "name": "Wiki Writer / Editor",
+        "blurb": "Write and look after the pages of the Mirage Wiki.",
+        "minAge": 0,
+        "open": true,
+        "note": "",
+        "closesOn": "",
+        "color": "#1ABC9C",
+        "legend": "Availability and experience",
+        "sub": "When you're free, and what you've written before.",
+        "introTitle": "",
+        "introText": "",
+        "questions": [
+          {
+            "id": "qwik01",
+            "label": "Timezone",
+            "type": "text",
+            "required": true,
+            "placeholder": "e.g. GMT / BST",
+            "help": "",
+            "width": "half",
+            "maxLength": 100,
+            "options": []
+          },
+          {
+            "id": "qwik02",
+            "label": "Hours you can give each week",
+            "type": "select",
+            "required": true,
+            "placeholder": "Choose an option",
+            "help": "",
+            "width": "half",
+            "maxLength": 200,
+            "options": [
+              "Under 3 hours",
+              "3 to 5 hours",
+              "6 to 10 hours",
+              "More than 10 hours"
+            ]
+          },
+          {
+            "id": "qwik03",
+            "label": "What would you like to do?",
+            "type": "radio",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "Write new pages",
+              "Edit and correct pages",
+              "Both"
+            ]
+          },
+          {
+            "id": "qwik04",
+            "label": "Have you edited a wiki before?",
+            "type": "radio",
+            "required": true,
+            "placeholder": "",
+            "help": "It's fine if you haven't. We can show you how ours works.",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "Never",
+              "A few small edits",
+              "Regularly",
+              "I have run or managed one"
+            ]
+          },
+          {
+            "id": "qwik05",
+            "label": "Writing or wiki experience",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Wikis, stories, articles, scripts or school work. If this is your first time, say so.",
+            "help": "",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qwik06",
+            "label": "Links to your work",
+            "type": "textarea",
+            "required": false,
+            "placeholder": "Wiki pages, documents or anything else you have written, one per line.",
+            "help": "",
+            "width": "full",
+            "maxLength": 500,
+            "options": []
+          },
+          {
+            "id": "qwik07",
+            "label": "You and the story",
+            "type": "heading",
+            "required": false,
+            "placeholder": "",
+            "help": "Wiki pages have to match what happened in the videos.",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qwik08",
+            "label": "How much of the Mirage storyline have you watched?",
+            "type": "select",
+            "required": true,
+            "placeholder": "Choose an option",
+            "help": "",
+            "width": "full",
+            "maxLength": 200,
+            "options": [
+              "All of it",
+              "Most of it",
+              "Some of it",
+              "I am just starting"
+            ]
+          },
+          {
+            "id": "qwik09",
+            "label": "Which characters, places or events do you know best?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Tell us which pages you would feel confident writing.",
+            "help": "",
+            "width": "full",
+            "maxLength": 600,
+            "options": []
+          },
+          {
+            "id": "qwik10",
+            "label": "Why do you want to work on the Mirage Wiki?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qwik11",
+            "label": "Show us your writing",
+            "type": "heading",
+            "required": false,
+            "placeholder": "",
+            "help": "Use your own words. We read these answers most closely.",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qwik12",
+            "label": "Write a short wiki introduction for any Mirage character",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Who are they, what side are they on, and why do they matter to the story?",
+            "help": "Four to eight sentences, as it would appear at the top of their page. Stick to what the videos show.",
+            "width": "full",
+            "maxLength": 1000,
+            "options": []
+          },
+          {
+            "id": "qwik13",
+            "label": "Rewrite this so it fits on a wiki page: \"The Imperial got totally destroyed lol, it was honestly the best fight ever\"",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Keep the facts, and leave out opinions and slang.",
+            "help": "",
+            "width": "full",
+            "maxLength": 500,
+            "options": []
+          },
+          {
+            "id": "qwik14",
+            "label": "Look at any page on the Mirage Wiki. What would you improve?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "Name the page and tell us what you would change and why.",
+            "help": "You can find it at wiki.miragesmp.org.",
+            "width": "full",
+            "maxLength": 800,
+            "options": []
+          },
+          {
+            "id": "qwik15",
+            "label": "Judgement",
+            "type": "heading",
+            "required": false,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 200,
+            "options": []
+          },
+          {
+            "id": "qwik16",
+            "label": "Two videos seem to disagree about what happened. What do you put on the page?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "How would you check, who would you ask, and what would you write in the meantime?",
+            "help": "",
+            "width": "full",
+            "maxLength": 700,
+            "options": []
+          },
+          {
+            "id": "qwik17",
+            "label": "Another editor rewrites a page you worked hard on. What do you do?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 600,
+            "options": []
+          },
+          {
+            "id": "qwik18",
+            "label": "You are told part of the story before the video is out. What do you do with it?",
+            "type": "textarea",
+            "required": true,
+            "placeholder": "",
+            "help": "",
+            "width": "full",
+            "maxLength": 500,
+            "options": []
+          },
+          {
+            "id": "qwik19",
+            "label": "Additional Information",
+            "type": "textarea",
+            "required": false,
+            "placeholder": "Anything else the team should know",
+            "help": "",
+            "width": "full",
+            "maxLength": 1000,
+            "options": []
+          }
+        ]
+      },
+      {
         "name": "Moderator",
         "blurb": "Keep the community safe and welcoming.",
         "minAge": 0,

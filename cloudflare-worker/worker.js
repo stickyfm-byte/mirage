@@ -3,6 +3,7 @@ const ROLE_COLORS = {
   Trusted: 0x57F287,
   Builder: 0xFEE75C,
   "Script Writer": 0xEB459E,
+  "Wiki Writer / Editor": 0x1ABC9C,
   Moderator: 0xED4245,
 };
 

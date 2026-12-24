@@ -11,7 +11,7 @@ Single-page Mirage Productions website.
 - Four creator cards with independent 3D Minecraft skin viewers
 - Automatic skin rotation
 - NameMC and YouTube links for each creator
-- Actor, Trusted and Builder applications
+- Applications for each role (Actor, Trusted, Builder, Script Writer, Wiki Writer / Editor and Moderator)
 - Content Disclaimer
 - EULA link
 - Discord link
