@@ -184,7 +184,7 @@ status:()=>`
 
 footer:()=>`
 <div class="card"><h2>Footer</h2><p class="hint">Shown on every page.</p>
-  <h3>Official links</h3>
+  <h3>Official links</h3><p class="hint">These also show on the homepage under “Follow Mirage”. Add or remove your socials here.</p>
   ${listHTML("footer.officialLinks",(l,i,p)=>`<div class="grid2">${F("Label",p+".label")}${F("URL",p+".url",{type:"url"})}</div>`,"Link")}
   ${addBtn("footer.officialLinks",{label:"",url:"https://"},"Add link")}
   <h3>Contact emails</h3>

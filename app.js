@@ -245,6 +245,22 @@ function applyContent(c){
     const sm=document.querySelector("footer small");
     if(sm && f.copyright){ sm.textContent=""; sm.append("© ",el("span",{id:"year",text:String(new Date().getFullYear())})," "+f.copyright); }
   }
+  // Homepage: the footer's official links, as cards
+  const so=document.getElementById("socialList");
+  if(so&&Array.isArray(f?.officialLinks)){
+    const LOGO=[[/(^|\.)discord\.(gg|com)$/,"Discord",'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],[/(^|\.)(x|twitter)\.com$/,"X",'<path d="M4 4l16 16M20 4L4 20"/>'],[/(^|\.)(youtube\.com|youtu\.be)$/,"YouTube",'<rect x="2.500" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>'],[/(^|\.)tiktok\.com$/,"TikTok",'<path d="M14 4v11a4 4 0 1 1-4-4M14 4c.5 3 2.500 4.500 5 4.500"/>'],[/(^|\.)instagram\.com$/,"Instagram",'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.500"/>'],[/(^|\.)twitch\.tv$/,"Twitch",'<path d="M5 4h15v10l-4 4h-4l-3 3v-3H5zM11 8v5M16 8v5"/>']];
+    so.textContent="";
+    f.officialLinks.forEach(l=>{
+      let u;try{u=new URL(l.url)}catch(e){return}
+      if(!/^https?:$/.test(u.protocol)||u.hostname===location.hostname||/(^|\.)miragesmp\.org$/.test(u.hostname))return;
+      const g=LOGO.find(x=>x[0].test(u.hostname)),at=u.pathname.split("/").filter(Boolean).pop()||"",ic=el("span",{class:"c-icon"});
+      ic.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${g?g[2]:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>'}</svg>`;
+      const a=el("a",{class:"contact-card",href:u.href,target:"_blank",rel:"noopener noreferrer"});
+      a.append(ic,el("span",{},[el("b",{text:l.label||(g?g[1]:u.hostname)}),el("small",{text:!g?u.hostname:g[1]==="Discord"?"Join our community":`${at.startsWith("@")?at:"@"+at} on ${g[1]}`})]));
+      so.appendChild(a);
+    });
+    document.getElementById("socials").hidden=!so.children.length;
+  }
   // Support page: checklist + contact cards
   const tips=document.getElementById("supportTips");
   if(tips&&Array.isArray(c.support?.tips)){tips.textContent="";c.support.tips.filter(Boolean).forEach(t=>tips.appendChild(el("li",{text:t})));}
@@ -260,7 +276,7 @@ function applyContent(c){
     };
     const names={contact:"General enquiries",applications:"Applications",staff:"Staff",support:"Support"};
     sc.textContent="";
-    sc.appendChild(card(c.site?.discordUrl||"https://discord.gg/SeGaqSqKss","chat","Discord","Chat with the community and staff",true));
+    sc.appendChild(card(c.site?.discordUrl||"https://discord.gg/mirageevents","chat","Discord","Chat with the community and staff",true));
     (c.footer?.emails||[]).filter(Boolean).forEach(m=>{
       const local=m.split("@")[0];
       sc.appendChild(card("mailto:"+m,"mail",names[local.toLowerCase()]||local.charAt(0).toUpperCase()+local.slice(1),m,false));

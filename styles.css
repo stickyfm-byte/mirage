@@ -932,3 +932,4 @@ p+.fact-list{margin-top:34px}
 .is-cancelled .ev-day b,.next-event.is-cancelled h2{color:#ff8f8f}
 .ev-note,.next-event #neNote{margin:12px 0 0;font-size:16px;color:#fff}
 @media(min-width:1001px){.next-event:has(.ne-clock[hidden]){grid-template-columns:minmax(0,1fr) auto}}
+#socialList{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.socials-section .section-head p{margin:8px 0 0;color:#a9c9d8}

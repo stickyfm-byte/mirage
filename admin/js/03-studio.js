@@ -10,7 +10,7 @@ const STATE_LABEL={live:"Live",draft:"Draft",scheduled:"Scheduled",archived:"Arc
 const chip=st=>`<span class="chip ${st}">${STATE_LABEL[st]||st}</span>`;
 
 /* ---------------- data model ---------------- */
-const BUILTIN_SECTIONS=[["hero","Hero","hero"],["event","Next event","event"],["videos","Videos","videos"],["join","Open roles","join"],["creators","Creators","creators"],["status","System status","status"],["info","Disclaimer & EULA","info"]];
+const BUILTIN_SECTIONS=[["hero","Hero","hero"],["event","Next event","event"],["videos","Videos","videos"],["join","Open roles","join"],["creators","Creators","creators"],["socials","Socials","socials"],["status","System status","status"],["info","Disclaimer & EULA","info"]];
 const DEFAULT_NAV=()=>[["Home","/"],["About","/info/"],["Events","/events/"],["Forms","/forms/"],["Status","/status/"],["Updates","/updates/"],["Wiki","/wiki/"],["Support","/support/"],["Legal","/legal/"]].map(([label,url])=>({id:sid(),label,url,visible:true,newTab:false}));
 const DEFAULT_FOOTER_LINKS=()=>[["Home","/"],["About","/info/"],["Events","/events/"],["Forms","/forms/"],["Status","/status/"],["Updates","/updates/"],["Wiki","/wiki/"],["Support","/support/"],["Legal & Policies","/legal/"]].map(([label,url])=>({label,url})).concat([{label:"Cookie settings",url:"/legal/#privacy",cookie:true}]);
 const BUILTIN_PAGES=[["/","Home","home"],["/info/","About","info"],["/events/","Events","events"],["/forms/","Forms","forms"],["/status/","Status","status"],["/updates/","Updates","updates"],["/wiki/","Wiki","wiki"],["/support/","Support","support"],["/legal/","Legal","legal"]];

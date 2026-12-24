@@ -8,7 +8,11 @@ function fillPvPages(){
 function startApp(data){
   S=normalise(data);ORIG=ser(S);
   const d=store.get("mirageDraft");
-  if(d&&d!==ORIG){if(confirm("You have unpublished edits from last time on this device. Restore them?")){try{S=normalise(JSON.parse(d))}catch(e){}}else store.del("mirageDraft")}
+  if(d&&d!==ORIG&&SHA&&store.get("mirageDraftBase")!==SHA){      // written before the last publish: restoring it here would undo everything published since
+    try{S=normalise(JSON.parse(d));addSnapshot("Unpublished edits from an older version")}catch(e){}
+    S=normalise(JSON.parse(ORIG));store.del("mirageDraft");
+    setTimeout(()=>toast("Your old unpublished edits were made before the last publish, so they're in Backups and the site stays as it is.",true),400);
+  }else if(d&&d!==ORIG){if(confirm("You have unpublished edits from last time on this device. Restore them?")){try{S=normalise(JSON.parse(d))}catch(e){}}else store.del("mirageDraft")}
   HIST.stack=[ser(S)];HIST.i=0;undoState();
   $("#loginView").hidden=true;$("#appView").hidden=false;
   $("#publishBtn").textContent=CFG.offline?"Download update":"Publish changes";

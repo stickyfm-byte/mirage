@@ -77,6 +77,7 @@ function builtinContent(sec,t){
    <h4 class="sub">Animated title</h4>${FD({k:"titleFx",t:"select",l:"Title effect",opts:TFX_OPTS},sp+".props")}${FD({k:"align",t:"seg",l:"Text alignment",opts:[["","Default"],["center","Centered"]]},sp+".props")}`;
   if(r==="videos")return FDS([{k:"sections.videosEyebrow",l:"Small label"},{k:"sections.videosTitle",l:"Heading"},{k:"sections.videosNote",t:"area",rows:3,l:"Note beside the heading (clear it to hide it)"},{k:"videoRail.speed",t:"range",l:"Scroll speed (0 = still)",min:0,max:140,step:2,def:44,unit:" px/s"}],"")+`<button class="btn sm" data-goto="videos">Manage videos →</button>`;
   if(r==="event")return FDS([{k:"sections.eventTitle",l:"Heading"}],"")+`<p class="hint">Shows the next event that has a start time.</p><button class="btn sm" data-goto="events">Manage events →</button>`;
+  if(r==="socials")return FDS([{k:"sections.socialsTitle",l:"Heading"},{k:"sections.socialsText",t:"area",rows:2,l:"Text"}],"")+`<button class="btn sm" data-goto="footer">Manage links →</button>`;
   if(r==="join")return FDS([{k:"sections.joinTitle",l:"Heading"},{k:"sections.joinText",t:"area",rows:3,l:"Text"}],"")+`<button class="btn sm" data-goto="forms">Manage roles →</button>`;
   if(r==="creators")return FDS([{k:"sections.creatorsEyebrow",l:"Small label"},{k:"sections.creatorsTitle",l:"Heading"}],"")+`<button class="btn sm" data-goto="creators">Manage creators →</button>`;
   if(r==="status")return FDS([{k:"status.homeTitle",l:"Heading"}],"")+`<button class="btn sm" data-goto="status">Edit status board →</button>`;
