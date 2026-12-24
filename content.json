@@ -171,6 +171,18 @@
     "text": "The latest Mirage launches, changes and production updates, all in one place.",
     "items": [
       {
+        "id": "iwikiwr1",
+        "status": "published",
+        "publishAt": "",
+        "unpublishAt": "",
+        "image": "",
+        "link": "/forms/?role=Wiki%20Writer%20%2F%20Editor",
+        "linkLabel": "Apply now",
+        "date": "24 December 2026",
+        "title": "Wiki Writer and Editor Applications Open",
+        "body": "We're looking for people to help write and look after the Mirage Wiki, the home of the full storyline. You don't need any wiki experience, but you should know the story and enjoy writing. You must be 13 or older to apply."
+      },
+      {
         "id": "inewsite1",
         "status": "published",
         "publishAt": "",
