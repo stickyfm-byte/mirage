@@ -15,7 +15,7 @@
     "titleLine1": "Mirage",
     "titleLine2": "Productions",
     "text": "Welcome! We're a group of creators making original Minecraft events, videos and community projects together, and we'd love to have you along.",
-    "buttonLabel": "Watch videos"
+    "buttonLabel": "Watch the trailer"
   },
   "sections": {
     "videosEyebrow": "VIDEOS",
@@ -28,6 +28,10 @@
     "videosNote": "Our videos are in chronological order. Older ones may not be as good as our newer ones, because our thumbnails, content and editing have improved over time.",
     "socialsTitle": "Follow Mirage",
     "socialsText": "Find Mirage and our creators here."
+  },
+  "trailer": {
+    "url": "https://youtu.be/UhYbAs6SBEQ",
+    "title": "Mirage SMP Official Trailer"
   },
   "videos": [
     {
@@ -286,20 +290,40 @@
         "url": "https://x.com/PlayMirageSMP"
       },
       {
+        "label": "Mirage TikTok",
+        "url": "https://www.tiktok.com/@smpmirage"
+      },
+      {
+        "label": "Mirage Instagram",
+        "url": "https://www.instagram.com/smpmirage"
+      },
+      {
         "label": "Discord",
         "url": "https://discord.gg/mirageevents"
       },
       {
         "label": "ykni",
-        "url": "https://www.youtube.com/@yknimc"
+        "url": "https://www.youtube.com/@yknimc",
+        "group": "POV"
+      },
+      {
+        "label": "ykni on Twitch",
+        "url": "https://www.twitch.tv/yknimc"
       },
       {
         "label": "Nalt",
-        "url": "https://www.youtube.com/@naltrexi"
+        "url": "https://www.youtube.com/@naltrexi",
+        "group": "Staff"
       },
       {
         "label": "Kingston",
-        "url": "https://www.youtube.com/@Kingston_isGud"
+        "url": "https://www.youtube.com/@Kingston_isGud",
+        "group": "POV"
+      },
+      {
+        "label": "iconology",
+        "url": "https://www.youtube.com/@iconologi",
+        "group": "Staff"
       }
     ],
     "emails": [

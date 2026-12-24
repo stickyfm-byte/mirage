@@ -33,7 +33,8 @@ function normalise(c){
   if(!c.banners.length&&c.site.announcement.enabled&&c.site.announcement.text){c.banners.push({id:uid(),enabled:true,label:"",text:c.site.announcement.text,color:"#0b70a6",link:c.site.announcement.link||"",linkLabel:c.site.announcement.linkLabel||"",dismissible:false,start:"",end:""});c.site.announcement.enabled=false}
   c.hero=Object.assign({tag:"",titleLine1:"",titleLine2:"",text:"",buttonLabel:""},c.hero);
   c.sections=Object.assign({videosEyebrow:"",videosTitle:"",creatorsEyebrow:"",creatorsTitle:""},c.sections);
-  c.videos=(c.videos||[]).map(v=>typeof v==="string"?{id:v,title:""}:{id:v.id,title:v.title||""});
+  c.videos=(c.videos||[]).map(v=>typeof v==="string"?{id:v,title:""}:Object.assign({id:v.id,title:v.title||""},v.hide?{hide:true}:{}));
+  c.trailer=Object.assign({url:"",title:""},c.trailer);
   c.videoRail=Object.assign({speed:44},c.videoRail);
   c.creators=c.creators||[];
   c.status=Object.assign({homeTitle:"",pageTitle:"",pageText:"",items:[]},c.status);

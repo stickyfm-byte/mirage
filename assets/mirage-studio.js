@@ -170,7 +170,7 @@ var BUILTIN={
   event:{sel:'main > #nextEvent',el:{info:'.ne-info',clock:'.ne-clock',button:'.ne-actions'},anim:{items:'.ne-info'}},
   join:{sel:'main > #join',el:{title:'h2',text:'.join-copy > p',list:'.join-list'},anim:{heading:'.join-copy',items:'.join-list'}},
   creators:{sel:'main > #creators',el:{eyebrow:'.eyebrow',title:'h2',grid:'.creator-grid'},anim:{heading:'.section-head',items:'.creator-grid'}},
-  socials:{sel:'main > #socials',el:{title:'h2',text:'.section-head p',grid:'.contact-grid'},anim:{heading:'.section-head',items:'.contact-grid'}},
+  socials:{sel:'main > #socials',el:{title:'h2',text:'.section-head p',grid:'#socialList'},anim:{heading:'.section-head',items:'#socialList'}},
   status:{sel:'main > #status',el:{eyebrow:'.eyebrow',title:'h2',button:'.section-head .button',grid:'.status-grid'},anim:{heading:'.section-head',items:'.status-grid'}},
   info:{sel:'main > #info',el:{disclaimer:'#disclaimerCard',eula:'.info-card:not(#disclaimerCard)'},anim:{items:'.legal-grid'}}
 };

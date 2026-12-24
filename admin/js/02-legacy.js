@@ -114,8 +114,10 @@ homeText:()=>`
   <div class="grid2">${F("Videos: small label","sections.videosEyebrow")}${F("Videos: heading","sections.videosTitle")}${F("Creators: small label","sections.creatorsEyebrow")}${F("Creators: heading","sections.creatorsTitle")}</div></div>`,
 
 videos:()=>`
+<div class="card"><h2>Trailer</h2><p class="hint">Where new visitors start. It comes first on the big screen, and the main button at the top of the homepage plays it. Clear the link to go back to the newest video.</p>
+  <div class="grid2">${F("YouTube link","trailer.url",{type:"url"})}${F("Title","trailer.title")}</div></div>
 <div class="card"><h2>Video rotation</h2>
-  <p class="hint">The first video is on the big screen, and the rest scroll underneath in this order. Paste links one per line. Drag a card to reorder it.</p>
+  <p class="hint">They scroll under the big screen in this order. Without a trailer, the first one is on the big screen. Paste links one per line. Drag a card to reorder it.</p>
   ${F("Note beside the heading (clear it to hide it)","sections.videosNote",{area:1,rows:2})}
   ${S.videos.some(v=>!v.title)?`<p><button class="btn" id="vtitles">Fill in missing titles (${S.videos.filter(v=>!v.title).length})</button></p>`:""}
   <div class="vadd"><textarea id="vnew" placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…"></textarea><button class="btn primary" id="vaddBtn">Add</button></div>
@@ -185,7 +187,7 @@ status:()=>`
 footer:()=>`
 <div class="card"><h2>Footer</h2><p class="hint">Shown on every page.</p>
   <h3>Official links</h3><p class="hint">These also show on the homepage under “Follow Mirage”. Add or remove your socials here.</p>
-  ${listHTML("footer.officialLinks",(l,i,p)=>`<div class="grid2">${F("Label",p+".label")}${F("URL",p+".url",{type:"url"})}</div>`,"Link")}
+  ${listHTML("footer.officialLinks",(l,i,p)=>`<div class="grid2">${F("Label",p+".label")}${F("URL",p+".url",{type:"url"})}</div>${F("Heading in the YouTube list (YouTube links only)",p+".group",{ph:"POV or Staff"})}`,"Link")}
   ${addBtn("footer.officialLinks",{label:"",url:"https://"},"Add link")}
   <h3>Contact emails</h3>
   ${listHTML("footer.emails",(m,i,p)=>`<label class="f"><span>Email</span><input type="text" data-bind="${p}" value="${esc(m)}"></label>`,"Email")}

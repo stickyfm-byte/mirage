@@ -245,20 +245,26 @@ function applyContent(c){
     const sm=document.querySelector("footer small");
     if(sm && f.copyright){ sm.textContent=""; sm.append("© ",el("span",{id:"year",text:String(new Date().getFullYear())})," "+f.copyright); }
   }
-  // Homepage: the footer's official links, as cards
+  // Homepage: the footer's official links. YouTube channels are a list at the side, in their groups; everything else is a row of app icons.
   const so=document.getElementById("socialList");
   if(so&&Array.isArray(f?.officialLinks)){
-    const LOGO=[[/(^|\.)discord\.(gg|com)$/,"Discord",'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],[/(^|\.)(x|twitter)\.com$/,"X",'<path d="M4 4l16 16M20 4L4 20"/>'],[/(^|\.)(youtube\.com|youtu\.be)$/,"YouTube",'<rect x="2.500" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>'],[/(^|\.)tiktok\.com$/,"TikTok",'<path d="M14 4v11a4 4 0 1 1-4-4M14 4c.5 3 2.500 4.500 5 4.500"/>'],[/(^|\.)instagram\.com$/,"Instagram",'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.500"/>'],[/(^|\.)twitch\.tv$/,"Twitch",'<path d="M5 4h15v10l-4 4h-4l-3 3v-3H5zM11 8v5M16 8v5"/>']];
-    so.textContent="";
+    const LOGO=[[/(^|\.)discord\.(gg|com)$/,"Discord"],[/(^|\.)(x|twitter)\.com$/,"X"],[/(^|\.)(youtube\.com|youtu\.be)$/,"YouTube"],[/(^|\.)tiktok\.com$/,"TikTok"],[/(^|\.)instagram\.com$/,"Instagram"],[/(^|\.)twitch\.tv$/,"Twitch"]];
+    const logo=(n,alt)=>el("img",{src:`/assets/social/${n.toLowerCase()}.webp`,alt}),apps=el("ul",{class:"social-apps"}),groups={"":[]};
     f.officialLinks.forEach(l=>{
       let u;try{u=new URL(l.url)}catch(e){return}
       if(!/^https?:$/.test(u.protocol)||u.hostname===location.hostname||/(^|\.)miragesmp\.org$/.test(u.hostname))return;
-      const g=LOGO.find(x=>x[0].test(u.hostname)),at=u.pathname.split("/").filter(Boolean).pop()||"",ic=el("span",{class:"c-icon"});
-      ic.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${g?g[2]:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>'}</svg>`;
-      const a=el("a",{class:"contact-card",href:u.href,target:"_blank",rel:"noopener noreferrer"});
-      a.append(ic,el("span",{},[el("b",{text:l.label||(g?g[1]:u.hostname)}),el("small",{text:!g?u.hostname:g[1]==="Discord"?"Join our community":`${at.startsWith("@")?at:"@"+at} on ${g[1]}`})]));
-      so.appendChild(a);
+      const g=LOGO.find(x=>x[0].test(u.hostname))?.[1],yt=g==="YouTube",at=u.pathname.split("/").filter(Boolean).pop()||"";
+      const a=el("a",{href:u.href,target:"_blank",rel:"noopener noreferrer"},[el("b",{text:l.label||g||u.hostname}),el("small",{text:!g?u.hostname:g==="Discord"?"Join our community":at.startsWith("@")?at:"@"+at})]);
+      if(!yt){
+        const ic=el("span",{class:g?"c-icon logo":"c-icon"});
+        if(g)ic.append(logo(g,g));else ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>';
+        a.prepend(ic);
+      }
+      const li=el("li",{},[a]);
+      if(yt)(groups[(l.group||"").trim()]??=[]).push(li);else apps.append(li);
     });
+    so.replaceChildren(...[apps.children.length&&apps,Object.values(groups).some(g=>g.length)&&el("div",{class:"social-yt"},[el("h3",{},[logo("YouTube",""),el("span",{text:"YouTube"})]),
+      ...Object.entries(groups).filter(([,g])=>g.length).flatMap(([name,g])=>[name&&el("h4",{text:name}),el("ul",{},g)]).filter(Boolean)])].filter(Boolean));
     document.getElementById("socials").hidden=!so.children.length;
   }
   // Support page: checklist + contact cards
@@ -266,17 +272,17 @@ function applyContent(c){
   if(tips&&Array.isArray(c.support?.tips)){tips.textContent="";c.support.tips.filter(Boolean).forEach(t=>tips.appendChild(el("li",{text:t})));}
   const sc=document.getElementById("supportContacts");
   if(sc&&(c.footer?.emails||c.site?.discordUrl)){
-    const ICON={chat:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'};
+    const ICON={discord:'<img src="/assets/social/discord.webp" alt="">',mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'};
     const card=(href,icon,title,sub,ext)=>{
       const a=el("a",{class:"contact-card",href:safeUrl(href)});
       if(ext){a.target="_blank";a.rel="noopener noreferrer";}
-      const ic=el("span",{class:"c-icon"});ic.innerHTML=ICON[icon];
+      const ic=el("span",{class:icon==="discord"?"c-icon logo":"c-icon"});ic.innerHTML=ICON[icon];
       a.appendChild(ic);a.appendChild(el("span",{},[el("b",{text:title}),el("small",{text:sub})]));
       return a;
     };
     const names={contact:"General enquiries",applications:"Applications",staff:"Staff",support:"Support"};
     sc.textContent="";
-    sc.appendChild(card(c.site?.discordUrl||"https://discord.gg/mirageevents","chat","Discord","Chat with the community and staff",true));
+    sc.appendChild(card(c.site?.discordUrl||"https://discord.gg/mirageevents","discord","Discord","Chat with the community and staff",true));
     (c.footer?.emails||[]).filter(Boolean).forEach(m=>{
       const local=m.split("@")[0];
       sc.appendChild(card("mailto:"+m,"mail",names[local.toLowerCase()]||local.charAt(0).toUpperCase()+local.slice(1),m,false));
@@ -288,6 +294,8 @@ function applyContent(c){
     const list=c.videos.filter(v=>v&&!v.hide).map(v=>typeof v==="string"?{id:v}:v).filter(v=>v.id);
     if(list.length) videos=list;
   }
+  const tr=/(?:[?&]v=|youtu\.be\/|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(c.trailer?.url||"")?.[1];
+  if(tr) videos=[{id:tr,title:c.trailer.title||"Trailer",trailer:true},...videos.filter(v=>v.id!==tr)];
 }
 const contentReady=(IS_PREVIEW
   ? Promise.resolve().then(()=>{try{return JSON.parse(localStorage.getItem("mirage-preview"));}catch(_){return null;}})
@@ -475,7 +483,7 @@ function initVideos(){
   function show(index,play){
     current=(index+videos.length)%videos.length;playing=!!play;
     const {id}=videos[current],name=nameOf(current);
-    document.getElementById("videoTitle").textContent=name;
+    document.getElementById("videoTitle").replaceChildren(...(videos[current].trailer?[el("b",{text:"Start here"})]:[]),name);
     document.getElementById("videoLink").href=`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
     stage.classList.toggle("is-playing",playing);
     if(playing){
@@ -497,6 +505,11 @@ function initVideos(){
       if(on) c.setAttribute("aria-current","true"); else c.removeAttribute("aria-current");
     });
   }
+  // With a trailer set, the main button at the top plays it.
+  document.querySelector(".hero-actions")?.addEventListener("click",e=>{
+    if(!videos[0].trailer||e.ctrlKey||e.metaKey||e.shiftKey||!e.target.closest('a[href="#videos"]')) return;
+    e.preventDefault();show(0,true);stage.scrollIntoView({block:"center"});
+  });
   document.getElementById("videoPrev").addEventListener("click",()=>show(current-1,playing));
   document.getElementById("videoNext").addEventListener("click",()=>show(current+1,playing));
 
