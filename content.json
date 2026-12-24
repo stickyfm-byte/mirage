@@ -325,7 +325,7 @@
       {
         "name": "Actor",
         "blurb": "Play characters in roleplay and productions.",
-        "minAge": 15,
+        "minAge": 14,
         "open": true,
         "note": "",
         "closesOn": "",
@@ -873,7 +873,7 @@
       {
         "name": "Script Writer",
         "blurb": "Write the stories and scenes for our events.",
-        "minAge": 0,
+        "minAge": 14,
         "open": true,
         "note": "",
         "closesOn": "",
@@ -987,7 +987,7 @@
       {
         "name": "Wiki Writer / Editor",
         "blurb": "Write and look after the pages of the Mirage Wiki.",
-        "minAge": 0,
+        "minAge": 14,
         "open": true,
         "note": "",
         "closesOn": "",
