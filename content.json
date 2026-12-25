@@ -1688,5 +1688,25 @@
     },
     "updatedAt": ""
   },
-  "pages": []
+  "pages": [],
+  "messages": [
+    {
+      "id": "q7mr662wr",
+      "enabled": true,
+      "title": "Merry Christmas!",
+      "text": "Wishing everyone in our community a wonderful Christmas filled with happiness, warmth, and memorable moments. Thank you for being part of Mirage and for everything you've contributed throughout our journey.\n\nEnjoy the holidays, everyone. We look forward to sharing what comes next.",
+      "icon": "🎅",
+      "color": "#ffb92e",
+      "opacity": 30,
+      "button": "Thank you!",
+      "link": "",
+      "linkLabel": "",
+      "dismissible": true,
+      "show": "visit",
+      "lights": false,
+      "snow": true,
+      "start": "",
+      "end": ""
+    }
+  ]
 }
