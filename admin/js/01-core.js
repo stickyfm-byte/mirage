@@ -31,6 +31,7 @@ function normalise(c){
   c.events.items=(Array.isArray(c.events.items)?c.events.items:[]).map(e=>Object.assign({id:"e"+Math.random().toString(36).slice(2,9),section:"future",startsAt:"",endsAt:"",cancelled:false,cancelNote:"",title:"",description:"",date:"",location:"",link:"",linkLabel:""},e));
   c.banners=(Array.isArray(c.banners)?c.banners:[]).map(b=>Object.assign({id:uid(),enabled:true,label:"",text:"",color:"#0b70a6",link:"",linkLabel:"",dismissible:true,start:"",end:""},b));
   if(!c.banners.length&&c.site.announcement.enabled&&c.site.announcement.text){c.banners.push({id:uid(),enabled:true,label:"",text:c.site.announcement.text,color:"#0b70a6",link:c.site.announcement.link||"",linkLabel:c.site.announcement.linkLabel||"",dismissible:false,start:"",end:""});c.site.announcement.enabled=false}
+  c.messages=(Array.isArray(c.messages)?c.messages:[]).map(m=>Object.assign({id:uid(),enabled:true,title:"",text:"",icon:"",color:"#ffb92e",opacity:45,button:"",link:"",linkLabel:"",dismissible:true,show:"visit",lights:false,snow:false,start:"",end:""},m));
   c.hero=Object.assign({tag:"",titleLine1:"",titleLine2:"",text:"",buttonLabel:""},c.hero);
   c.sections=Object.assign({videosEyebrow:"",videosTitle:"",creatorsEyebrow:"",creatorsTitle:""},c.sections);
   c.videos=(c.videos||[]).map(v=>typeof v==="string"?{id:v,title:""}:Object.assign({id:v.id,title:v.title||""},v.hide?{hide:true}:{}));

@@ -22,11 +22,14 @@ The admin is now a full website studio. It is organised into six groups.
 | **Overview** | Dashboard: live site preview, publishing status, recently edited pages, scheduled content, active theme, recent uploads, component statistics, shortcuts |
 | **Design Studio** | Visual Editor, Homepage Builder, Page Builder, Components, Animations, Global Styling, Design Presets |
 | **Content** | Videos, Creators, Events, Announcements, Changelog, Applications, Support, Legal |
-| **Website** | Navigation, Footer, Banners, Server Status, SEO |
+| **Website** | Navigation, Footer, Banners, Message, Server Status, SEO |
 | **Assets** | Media Library, Image Editor, Background Library |
 | **Publishing** | Live Preview, Scheduled Publishing, Version History, Backups |
 
 Shortcuts: **Ctrl/Cmd+K** quick actions, **Ctrl/Cmd+Z** undo, **Ctrl/Cmd+Shift+Z** redo, **Ctrl/Cmd+S** publish.
+
+### Message
+A popup in the middle of the screen when someone enters the site. Set the title, text, emoji, colour, opacity, fairy lights, snow, button, link, schedule, how often it appears and whether visitors can dismiss it. A message that can't be dismissed blocks every page except Legal. The popup doesn't appear inside the editor's previews; use the **Preview** button on the message.
 
 ### Visual Editor
 Edits the live site in a preview you can switch between desktop, tablet and phone. Click a section to edit it; double-click text to edit it in place; drag the handle to reorder; use the floating toolbar to move, duplicate, hide or delete. Hover between sections to add one.

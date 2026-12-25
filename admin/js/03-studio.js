@@ -49,7 +49,7 @@ const NAV=[
  ["Overview",[["dash","Dashboard"]]],
  ["Design Studio",[["editor","Visual Editor"],["homebuilder","Homepage Builder"],["pages","Page Builder"],["components","Components"],["animations","Animations"],["styling","Global Styling"],["presets","Design Presets"]]],
  ["Content",[["videos","Videos"],["creators","Creators"],["events","Events"],["announce","Announcements"],["updates","Changelog"],["forms","Applications"],["support","Support"],["legal","Legal"]]],
- ["Website",[["nav","Navigation"],["footer","Footer"],["alerts","Banners"],["status","Server Status"],["seo","SEO"]]],
+ ["Website",[["nav","Navigation"],["footer","Footer"],["alerts","Banners"],["messages","Message"],["status","Server Status"],["seo","SEO"]]],
  ["Assets",[["media","Media Library"],["imgedit","Image Editor"],["bglib","Background Library"]]],
  ["Publishing",[["preview","Live Preview"],["schedule","Scheduled Publishing"],["history","Version History"],["backups","Backups"]]]
 ];
@@ -64,13 +64,14 @@ Object.assign(I,{
  styling:'<path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.3-2.5-3-2.5h-1.5a2 2 0 0 1-1.4-3.4C15.7 5 14 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
  presets:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>',
  announce:'<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8"/>',
+ messages:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>',
  nav:'<path d="M3 6h18M3 12h18M3 18h12"/>',seo:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
  imgedit:'<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>',bglib:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15c4-5 8 3 18-3"/>',
  preview:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',schedule:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  backups:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'});
 let SUBTAB={};
 function drawNav(){
-  const n=k=>({videos:S.videos.length,creators:S.creators.length,updates:S.updates.items.length,pages:S.pages.length,announce:S.announcements.items.length,events:S.events.items.length})[k];
+  const n=k=>({videos:S.videos.length,creators:S.creators.length,messages:S.messages.length,updates:S.updates.items.length,pages:S.pages.length,announce:S.announcements.items.length,events:S.events.items.length})[k];
   $("#nav").innerHTML=NAV.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,l])=>`<button class="nav ${k===TAB?"on":""}" data-tab="${k}"><svg viewBox="0 0 24 24">${I[k]||I.home}</svg>${l}${n(k)!=null?`<span class="n">${n(k)}</span>`:""}</button>`).join("")).join("");
   $("#nav").querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>go(b.dataset.tab)));
 }

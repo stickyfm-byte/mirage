@@ -363,6 +363,38 @@ AFTER.alerts=p=>{
   });
 };
 
+/* ---------------- Message (popup in the middle of the screen) ---------------- */
+const MSGDEF={
+  plain:{title:"",text:"",icon:"",color:"#ffb92e",opacity:45},
+  christmas:{title:"Merry Christmas!",text:"Happy Christmas from everyone at Mirage. Have a wonderful day.",icon:"🎄",color:"#ffb92e",opacity:45,button:"Merry Christmas!",lights:true,snow:true},
+  important:{title:"Important",text:"",icon:"⚠️",color:"#5c1410",opacity:90,button:"Got it",show:"once"}};
+const msField=(l,m,k,ph)=>`<label class="f"><span>${l}</span><input type="text" data-m="${k}" value="${esc(m[k])}" placeholder="${ph||""}"></label>`;
+const msChk=(l,m,k)=>`<label class="chk"><input type="checkbox" data-m="${k}" ${m[k]?"checked":""}> ${l}</label>`;
+const msItem=(m,i)=>`<div class="item" data-i="${i}">
+ <div class="item-head"><b>Message ${i+1}</b><button class="btn sm" data-act="see">Preview</button><button class="ibtn" data-act="up" title="Move up">↑</button><button class="ibtn" data-act="down" title="Move down">↓</button><button class="ibtn x" data-act="del" title="Delete">✕</button></div>
+ <div class="grid2">${msField("Title",m,"title","Merry Christmas!")}${msField("Icon (an emoji, optional)",m,"icon","🎄")}</div>
+ <label class="f"><span>Message</span><textarea rows="3" data-m="text">${esc(m.text)}</textarea></label>
+ <label class="f"><span>Colour</span><div class="swatches"><input type="color" data-m="color" value="${esc(m.color)}">${Object.entries({Gold:"#ffb92e",...SWATCH}).map(([n,c])=>`<button type="button" data-sw="${c}" title="${n}" style="background:${c}"></button>`).join("")}</div></label>
+ <label class="f"><span>Opacity (lower is more see-through)</span><input type="range" min="10" max="100" step="5" data-m="opacity" value="${+m.opacity}"></label>
+ <div class="grid2">${msField("Close button text",m,"button","Close")}<label class="f"><span>How often a visitor sees it</span><select data-m="show">${[["visit","Once per visit"],["once","Once, until you change the wording"],["always","On every page load"]].map(([v,n])=>`<option value="${v}" ${m.show===v?"selected":""}>${n}</option>`).join("")}</select></label></div>
+ <div class="grid2">${msField("Link (optional)",m,"link","https://")}${msField("Link label",m,"linkLabel","Learn more")}</div>
+ <div class="grid2">${dt("Show from (optional)","start",m.start).replace("data-b=","data-m=")}${dt("Hide after (optional)","end",m.end).replace("data-b=","data-m=")}</div>
+ <div class="row" style="gap:24px;flex-wrap:wrap">${msChk("Show on site",m,"enabled")}${msChk("Visitors can dismiss",m,"dismissible")}${msChk("Fairy lights",m,"lights")}${msChk("Falling snow",m,"snow")}</div></div>`;
+VIEWS.messages=()=>`<div class="card"><h2>Message</h2><p class="hint">A popup in the middle of the screen when someone enters the site, for things more important than a banner. If several are live, they appear one at a time from the top of this list. Turning off “Visitors can dismiss” blocks the whole site (except the Legal page) until you hide the message or its end time passes. Remember to publish.</p>
+ ${S.messages.length?S.messages.map(msItem).join(""):`<div class="empty">No messages yet.</div>`}
+ <div class="addbar"><button class="btn primary" data-add="plain">+ Message</button><button class="btn" data-add="christmas">+ Christmas</button><button class="btn danger" data-add="important">+ Important</button></div></div>`;
+AFTER.messages=p=>{
+  p.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{S.messages.push(Object.assign({id:uid(),enabled:true,button:"",link:"",linkLabel:"",dismissible:true,show:"visit",lights:false,snow:false,start:"",end:""},MSGDEF[b.dataset.add]));touch();render(true)}));
+  p.querySelectorAll(".item[data-i]").forEach(it=>{
+    const i=+it.dataset.i,M=()=>S.messages[i];
+    it.querySelectorAll("[data-m]").forEach(f=>{const go=()=>{const k=f.dataset.m;M()[k]=f.type==="checkbox"?f.checked:f.dataset.dt?fromLocal(f.value):f.type==="range"?+f.value:f.value;touch()};f.addEventListener("input",go);f.addEventListener("change",go)});
+    it.querySelectorAll("[data-sw]").forEach(s=>s.addEventListener("click",()=>{M().color=s.dataset.sw;it.querySelector('[data-m="color"]').value=s.dataset.sw;touch()}));
+    it.querySelectorAll("[data-act]").forEach(x=>x.addEventListener("click",async()=>{const a=x.dataset.act,L=S.messages;
+      if(a==="see"){if(!M().title&&!M().text)return toast("Add a title or message first.",true);return MirageStudio.showMessage(M(),null,true)}
+      if(a==="del"){if(!await ask("Delete this message?","Delete",true))return;L.splice(i,1)}else{const j=a==="up"?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}touch();render(true)}));
+  });
+};
+
 /* ---------------- Scheduled themes (added to the Theme tab) ---------------- */
 const scHTML=(e,i)=>`<div class="item" data-si="${i}">
  <div class="item-head"><b>${esc(e.theme.name||"Scheduled theme")}</b><button class="ibtn" data-sact="up" title="Higher priority">↑</button><button class="ibtn" data-sact="down" title="Lower priority">↓</button><button class="ibtn x" data-sact="del" title="Remove">✕</button></div>

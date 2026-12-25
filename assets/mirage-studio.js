@@ -809,6 +809,58 @@ W.addEventListener('message',function(e){
   if(m.type==='replay')replayAll();
 });
 
+/* ---------- message popup (Admin > Message) ---------- */
+// The first live message the visitor hasn't closed; closing it brings up the next one.
+function liveMessages(list,t){
+  return(Array.isArray(list)?list:[]).filter(function(m){
+    if(!m||!m.enabled||!(m.title||m.text))return false;
+    var a=m.start&&Date.parse(m.start),b=m.end&&Date.parse(m.end);return!(a&&t<a)&&!(b&&t>b)});
+}
+function msgStore(m){try{return m.show==='once'?localStorage:m.show==='always'?null:sessionStorage}catch(e){return null}}
+// Includes the wording, so an edited message is shown again.
+function msgKey(m){var s=(m.title||'')+'|'+(m.text||''),n=0;for(var i=0;i<s.length;i++)n=(n*31+s.charCodeAt(i))|0;return'mirage-msg-'+m.id+'-'+n}
+function msgSeen(m){try{var s=msgStore(m);return!!(s&&s.getItem(msgKey(m)))}catch(e){return false}}
+function showMessage(m,done,test){
+  var d=h('dialog',{class:'mm',closedby:'none','aria-label':m.title||'Message'});
+  if(!d.showModal)return;
+  if(!D.getElementById('mmCss'))D.head.append(h('link',{id:'mmCss',rel:'stylesheet',href:'/assets/message.css'}));
+  var col=/^#[0-9a-f]{6}$/i.test(m.color||'')?m.color:'#ffb92e',c=rgbOf(col),a=clamp(num(m.opacity,45),10,100);
+  var card=h('div',{class:'mm-card'});
+  card.style.setProperty('--mm',col);card.style.setProperty('--mm-a',a+'%');
+  // Text colour follows what is seen: the card colour over the dimmed page.
+  card.style.setProperty('--mm-ink',(.299*c[0]+.587*c[1]+.114*c[2])*a/100+25*(1-a/100)>140?'#1b1400':'#fff');
+  if(m.lights){var l=h('div',{class:'mm-lights','aria-hidden':'true'});for(var i=0;i<12;i++)l.append(h('i'));card.append(l)}
+  if(m.icon)card.append(h('div',{class:'mm-icon','aria-hidden':'true',text:m.icon}));
+  if(m.title)card.append(h('h2',{text:m.title}));
+  if(m.text)card.append(h('p',{text:m.text}));
+  var acts=h('div',{class:'mm-actions'});card.append(acts);
+  if(m.link)acts.append(h('a',{href:safeUrl(m.link),target:'_blank',rel:'noopener',text:m.linkLabel||'Learn more'}));
+  // A preview can always be closed, so the editor never locks itself out.
+  var canClose=m.dismissible!==false||test;
+  function close(){
+    if(!test)try{var s=msgStore(m);if(s)s.setItem(msgKey(m),'1')}catch(e){}
+    d.close();d.remove();if(done)done();
+  }
+  if(canClose){
+    var btn=h('button',{type:'button',autofocus:'',text:m.button||'Close'});btn.onclick=close;acts.append(btn);
+    d.addEventListener('click',function(e){if(e.target===d)close()});
+    d.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  }
+  d.addEventListener('cancel',function(e){e.preventDefault()});
+  if(m.snow){var sn=h('div',{class:'mm-snow','aria-hidden':'true'});for(var j=0;j<45;j++){var f=h('i'),z=2+Math.random()*4,t=6+Math.random()*8;
+    f.style.cssText='left:'+Math.random()*100+'%;width:'+z+'px;height:'+z+'px;opacity:'+(.35+Math.random()*.5)+';animation-duration:'+t+'s;animation-delay:-'+Math.random()*t+'s';sn.append(f)}d.append(sn)}
+  d.append(card);D.body.append(d);
+  // Wait for the stylesheet so the popup never flashes unstyled.
+  var css=D.getElementById('mmCss'),open=function(){if(d.isConnected&&!d.open)d.showModal()};
+  if(css.sheet)open();else{css.addEventListener('load',open);css.addEventListener('error',function(){d.remove()})}
+}
+function runMessages(c){
+  // Policy pages stay readable even while a message can't be closed.
+  var legal=/^\/legal/.test(location.pathname);
+  var q=liveMessages(c.messages,Date.now()).filter(function(m){return!msgSeen(m)&&!(legal&&m.dismissible===false)});
+  (function next(){var m=q.shift();if(m)showMessage(m,next)})();
+}
+
 /* ---------- boot ---------- */
 function setNames(c){ // section names for the edit toolbar
   var all=((c.home&&c.home.sections)||[]).concat((c.pages||[]).reduce(function(a,p){return a.concat(p.sections||[])},[]));
@@ -820,8 +872,8 @@ function boot(){
   if(PREVIEW){var ps=D.createElement('style');ps.textContent='#policyBanner,.policy-banner{display:none!important}';D.head.appendChild(ps)}
   if(!PREVIEW)try{var k=JSON.parse(localStorage.getItem('mirage-studio-css'));if(k){var st=D.createElement('style');st.id='miDesign';st.textContent=k.css||'';D.head.append(st);if(k.cls)D.body.classList.add(k.cls)}}catch(e){}
   var p=(typeof contentReady!=='undefined')?contentReady:fetch('/content.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
-  p.then(function(c){if(c)render(c)});
+  p.then(function(c){if(!c)return;render(c);if(!PREVIEW)runMessages(c)});
 }
-W.MirageStudio={md:md,stateOf:stateOf,isLive:isLive,ANIMS:ANIMS,EASE:EASE,HOVERS:HOVERS,EFFECTS:EFFECTS,FONTS:Object.keys(FONTS),designCSS:designCSS,gradCSS:gradCSS,fontLink:fontLink,BUILTIN:BUILTIN,COMPONENTS:Object.keys(COMP),DEFAULT_HOME:DEFAULT_HOME,update:function(c){W.__miLive=true;render(c)},replay:replayAll,esc:esc,pageUrl:pageUrl};
+W.MirageStudio={showMessage:showMessage,liveMessages:liveMessages,md:md,stateOf:stateOf,isLive:isLive,ANIMS:ANIMS,EASE:EASE,HOVERS:HOVERS,EFFECTS:EFFECTS,FONTS:Object.keys(FONTS),designCSS:designCSS,gradCSS:gradCSS,fontLink:fontLink,BUILTIN:BUILTIN,COMPONENTS:Object.keys(COMP),DEFAULT_HOME:DEFAULT_HOME,update:function(c){W.__miLive=true;render(c)},replay:replayAll,esc:esc,pageUrl:pageUrl};
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
 })();

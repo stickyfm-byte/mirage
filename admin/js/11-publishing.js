@@ -14,6 +14,7 @@ function scheduledItems(){
   allSections().forEach(({s,t,where})=>add("Section",(s.name||s.type)+" · "+where,s.publishAt,s.unpublishAt,()=>VE.open(t,s.id)));
   [["Event","events.items","events"],["Announcement","announcements.items","announce"],["Update","updates.items","updates"]].forEach(([k,path,tab])=>get(S,path).forEach(i=>{if(i.status==="published")add(k,i.title,i.publishAt,i.unpublishAt,()=>go(tab))}));
   S.banners.forEach(b=>{if(b.enabled)add("Banner",b.label||b.text,b.start,b.end,()=>go("alerts"))});
+  S.messages.forEach(m=>{if(m.enabled)add("Message",m.title||m.text,m.start,m.end,()=>go("messages"))});
   S.themeSchedule.forEach(x=>{});
   return out.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
 }
@@ -112,11 +113,11 @@ VIEWS.schedule=()=>{
   allSections().forEach(({s,t:tt,where})=>mk("Section",(s.name||s.type)+" · "+where,s,()=>VE.open(tt,s.id)));
   [["Event","events.items","events"],["Announcement","announcements.items","announce"],["Update","updates.items","updates"]].forEach(([k,path,tab])=>get(S,path).forEach(i=>mk(k,i.title,i,()=>go(tab))));
   const upcoming=rows.filter(r=>r.st==="scheduled"||(Date.parse(r.obj.unpublishAt)>t)).length;
-  const ban=S.banners.filter(b=>b.start||b.end);
+  const ban=S.banners.filter(b=>b.start||b.end),msgs=S.messages.filter(m=>m.start||m.end);
   return `<div class="pagehead"><div><h2>Scheduled Publishing</h2><p class="hint">Everything with a go-live or take-down time. Scheduled items switch on and off by themselves in your visitors’ browsers. Publish once, then relax.</p></div><button class="btn" data-goto="preview">Preview a future date →</button></div>
   <div class="stats"><div class="stat"><b>${rows.length}</b><span>With a schedule</span></div><div class="stat"><b>${upcoming}</b><span>Still to come</span></div><div class="stat"><b>${rows.filter(r=>r.st==="live").length}</b><span>Live now</span></div></div>
   <div class="card"><h2>Content</h2>${rows.length?`<div class="stable"><div class="sth"><span>Item</span><span>Go live</span><span>Take down</span><span>Status</span><span></span></div>${rows.map((r,i)=>`<div class="str" data-i="${i}"><span><b>${esc(r.name||"Untitled")}</b><small>${r.kind}</small></span><input type="datetime-local" data-k="publishAt" value="${toLocal(r.obj.publishAt)}" aria-label="Go live"><input type="datetime-local" data-k="unpublishAt" value="${toLocal(r.obj.unpublishAt)}" aria-label="Take down"><span>${chip(r.st)}</span><span class="row tight"><button class="btn sm" data-a="open">Open</button><button class="btn sm" data-a="now" title="Go live now">Now</button><button class="btn sm danger" data-a="clr" title="Remove schedule">✕</button></span></div>`).join("")}</div>`:`<div class="empty">Nothing is scheduled. Open any page, section, event, announcement or update and set “Go live at”.</div>`}</div>
-  <div class="card"><h2>Banners & themes</h2>${ban.length?ban.map(b=>`<div class="lrow"><b>${esc(b.label||b.text)}</b><span class="hint">${b.start?"from "+esc(fmtDate(b.start)):""} ${b.end?"until "+esc(fmtDate(b.end)):""}</span><button class="btn sm" data-goto="alerts">Edit</button></div>`).join(""):`<p class="hint">No scheduled banners.</p>`}${S.themeSchedule.map(x=>`<div class="lrow"><b>${esc(x.theme&&PRESETS[x.theme.preset]?PRESETS[x.theme.preset].name:"Theme")}</b><span class="hint">${esc(x.start)} → ${esc(x.end)}${x.yearly?" · every year":""}</span><button class="btn sm" data-goto="styling" data-sub="st:color">Edit</button></div>`).join("")}</div>
+  <div class="card"><h2>Banners & themes</h2>${ban.length?ban.map(b=>`<div class="lrow"><b>${esc(b.label||b.text)}</b><span class="hint">${b.start?"from "+esc(fmtDate(b.start)):""} ${b.end?"until "+esc(fmtDate(b.end)):""}</span><button class="btn sm" data-goto="alerts">Edit</button></div>`).join(""):`<p class="hint">No scheduled banners.</p>`}${msgs.map(m=>`<div class="lrow"><b>${esc(m.title||m.text)}</b><span class="hint">${m.start?"from "+esc(fmtDate(m.start)):""} ${m.end?"until "+esc(fmtDate(m.end)):""}</span><button class="btn sm" data-goto="messages">Edit</button></div>`).join("")}${S.themeSchedule.map(x=>`<div class="lrow"><b>${esc(x.theme&&PRESETS[x.theme.preset]?PRESETS[x.theme.preset].name:"Theme")}</b><span class="hint">${esc(x.start)} → ${esc(x.end)}${x.yearly?" · every year":""}</span><button class="btn sm" data-goto="styling" data-sub="st:color">Edit</button></div>`).join("")}</div>
   <div class="card"><h2>How it works</h2><p class="hint" style="margin:0">Scheduled pages, sections and posts are published with the site, but the website only reveals them once their time arrives. Visitors’ browsers check the clock. Anything that is hidden before its time is still stored in the website’s public data file, so don’t put secrets in scheduled content. For a page that must appear in search results on a certain day, publish again that day so the sitemap updates.</p></div>`;
 };
 AFTER.schedule=p=>{
@@ -144,7 +145,7 @@ function diffSummary(a,b){
   ch("Homepage layout",a.home,b.home);ch("Global styling",a.design,b.design);ch("Theme",a.theme,b.theme);ch("Navigation",a.navigation,b.navigation);ch("Footer",a.footer,b.footer);ch("SEO",a.seo,b.seo);
   const pa=(a.pages||[]).length,pb=(b.pages||[]).length;if(pa!==pb)out.push(`Pages: ${pa} → ${pb}`);else ch("Pages",a.pages,b.pages);
   const l=(k,n)=>{const x=(a[k]||[]).length||0,y=(b[k]||[]).length||0;if(x!==y)out.push(`${n}: ${x} → ${y}`);else ch(n,a[k],b[k])};
-  l("videos","Videos");l("creators","Creators");l("banners","Banners");
+  l("videos","Videos");l("creators","Creators");l("banners","Banners");l("messages","Messages");
   ch("Events",a.events,b.events);ch("Changelog",a.updates,b.updates);ch("Announcements",a.announcements,b.announcements);ch("Applications",a.forms,b.forms);ch("Status board",a.status,b.status);ch("Support",a.support,b.support);ch("Legal",a.legal,b.legal);ch("Animations & presets",[a.animations,a.presets],[b.animations,b.presets]);
   return out;
 }
